@@ -357,9 +357,9 @@ details.personal[open] summary::before { content: "−"; }
 .foot { margin-top: auto; padding-top: 18px; text-align: center; font-family: var(--sc); font-size: 14px; letter-spacing: .05em; color: #efe2c4; text-shadow: 0 1px 8px rgba(30, 10, 15, .8); }
 .foot a { color: var(--gold-hi); }
 .toast {
-  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 22px); z-index: 10;
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 96px); z-index: 30; width: max-content; max-width: min(88vw, 420px); text-align: center; line-height: 1.3;
   transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
-  background: var(--parch); color: var(--ink); font-family: var(--sc); letter-spacing: .04em; padding: 10px 18px; border-radius: 999px; box-shadow: 0 8px 26px rgba(0, 0, 0, .35);
+  background: var(--parch); color: var(--ink); font-family: var(--sc); letter-spacing: .04em; padding: 10px 18px; border-radius: 18px; box-shadow: 0 8px 26px rgba(0, 0, 0, .35);
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -520,6 +520,59 @@ body.short .answer .more, body.short .answer .links, body.short .summary, body.s
 }
 @media (max-width: 400px) { .explore { grid-template-columns: 1fr; } }
 
+/* ---------- tab bar ---------- */
+#app { padding-bottom: calc(env(safe-area-inset-bottom) + 92px); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; margin: 0 auto;
+  padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px); background: rgba(36, 16, 25, .86); border-top: 1px solid var(--glass-line);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); }
+@media (min-width: 560px) { .tabbar { bottom: 12px; border: 1px solid var(--glass-line); border-radius: 22px; padding-bottom: 6px; } }
+.tabbar button { background: none; border: 0; cursor: pointer; color: #cdb894; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; border-radius: 14px; font-family: var(--sc); font-size: 13px; letter-spacing: .05em; }
+.tabbar svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar button.on { color: var(--gold-hi); background: rgba(217, 180, 94, .14); }
+.tabbar button.on svg { filter: drop-shadow(0 0 6px rgba(246, 224, 160, .55)); }
+body.modal-open .tabbar { display: none; }
+
+/* ---------- Today ---------- */
+.today-head { display: grid; grid-template-columns: 96px 1fr; gap: 14px; align-items: center; }
+.hero-art.small { width: 96px; margin: 0; }
+.today-h { font-size: clamp(30px, 7.2vw, 46px); line-height: 1.08; margin: 4px 0; }
+.eyebrow.soft { opacity: .85; font-size: 14px; }
+.horoscope { display: flex; flex-direction: column; gap: 12px; }
+.for-you { margin: 0; font-family: var(--sc); letter-spacing: .04em; font-size: 15px; color: #ecdcb8; text-shadow: 0 1px 8px rgba(30, 10, 15, .8); }
+.dodont { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dodont .panel { padding: 16px; }
+.dodont .vlabel { margin-top: 0 !important; }
+.dodont ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-family: var(--display); font-size: 20px; line-height: 1.25; }
+.areas .vlabel { margin-top: 0 !important; }
+.area { display: grid; grid-template-columns: 72px 46px 1fr; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--glass-line); }
+.area:nth-of-type(1) { border-top: 0; }
+.area-k { font-family: var(--sc); letter-spacing: .04em; color: var(--gold-hi); }
+.area-w { font-size: 17px; }
+.meter { display: flex; gap: 4px; }
+.meter i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--gold); }
+.m-up i { background: var(--gold); }
+.m-even i:nth-child(-n+2) { background: var(--gold); }
+.m-down i:first-child { background: #d98a5c; border-color: #d98a5c; }
+.m-down i { border-color: #d98a5c; }
+.transits .vlabel { margin-top: 0 !important; }
+.transit { display: grid; grid-template-columns: 70px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--glass-line); }
+.transits .transit:first-of-type, .themes .transit:first-of-type { border-top: 0; }
+.transit h3 { margin: 0 0 4px; font-family: var(--display); font-weight: 400; font-size: 21px; line-height: 1.2; }
+.transit p { margin: 0 0 4px; }
+.tglyph { margin: 2px 0 0; font-size: 19px; color: var(--gold-hi); font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", "DejaVu Sans", sans-serif; white-space: nowrap; }
+.t-hard .tglyph { color: #f4bf96; }
+.themes summary { cursor: pointer; font-size: 18px; }
+.themes > .hint { margin: 8px 0 4px; }
+.horoscope .symbolic { font-size: 15px; font-style: italic; color: #e6d6b2; margin: 0; text-align: center; text-shadow: 0 1px 8px rgba(30, 10, 15, .8); }
+.setup h3, .soon h3 { margin: 4px 0 6px; font-family: var(--display); font-weight: 400; font-size: 26px; }
+.setup p, .soon p { margin: 0 0 10px; }
+.sky-now .alert { margin: 6px 0 10px; padding: 10px 12px; border: 1px solid #d98a5c; border-radius: 10px; color: #fbe1cc; }
+.skylist { list-style: none; margin: 8px 0 10px; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 14px; }
+.skylist li { display: grid; grid-template-columns: 22px 74px 1fr; gap: 6px; align-items: baseline; font-size: 16px; }
+.skylist b { font-weight: 600; }
+.skylist abbr { text-decoration: none; color: #f4bf96; }
+@media (max-width: 400px) { .skylist { grid-template-columns: 1fr; } .dodont ul { font-size: 18px; } .today-head { grid-template-columns: 78px 1fr; } .hero-art.small { width: 78px; } }
+
 /* ---------- library ---------- */
 .libtools { display: flex; flex-direction: column; gap: 12px; }
 .libtools input[type="search"] { width: 100%; font: inherit; color: var(--ink); background: var(--parch); border: 1px solid var(--parch-dim); border-radius: 10px; padding: 10px 14px; }
@@ -585,25 +638,18 @@ body.still .tcard:not(.flipped) .back { animation: none; }
 
   <!-- 1. Ask -->
   <section class="view active" id="v-home" aria-labelledby="h-home">
-    <div class="hero">
-      <div class="hero-art" id="heroArt"></div>
-      <p class="eyebrow" id="skyLine">Tonight's sky</p>
-      <h1 id="h-home">A little birdie told me.</h1>
-      <p class="lede" id="lede">Every deck here is shuffled by you: your touch, the way your phone moves, the moon and the minute you ask. No two shuffles are ever the same.</p>
-      <div class="hero-ctas">
-        <button class="btn primary" type="button" data-go="ask">Ask the cards</button>
-        <button class="btn ghost" type="button" data-go="cosmic">Your cosmic profile</button>
+    <div class="today-head">
+      <div class="hero-art small" id="heroArt"></div>
+      <div>
+        <p class="eyebrow" id="todayDate">Today</p>
+        <h1 id="h-home" class="today-h">A little birdie told me.</h1>
+        <p class="eyebrow soft" id="skyLine"></p>
       </div>
     </div>
+    <section class="horoscope" id="horoscope" aria-label="Your daily horoscope"></section>
     <section class="panel daily" id="daily" aria-label="Card of the day"></section>
-    <section class="panel cosmic-sum" id="cosmicSummary" aria-label="Your cosmic profile"></section>
     <section class="panel moon-today" id="moonToday" aria-label="The moon today"></section>
-    <section class="explore" aria-label="Explore">
-      <button class="tile" type="button" data-go="ask"><span class="tile-k">Readings</span><b>Ask the cards</b><small>Ten spreads, from a quick yes or no to the Celtic Cross</small></button>
-      <button class="tile" type="button" data-go="library"><span class="tile-k">Learn</span><b>The 78 cards</b><small>Every meaning, upright and reversed</small></button>
-      <button class="tile" type="button" data-go="journal"><span class="tile-k">Journal</span><b>Your readings</b><small>Notes, favorites and what came true</small></button>
-      <button class="tile" type="button" data-go="cosmic"><span class="tile-k">Astrology</span><b>Your birth chart</b><small>Sun, moon, rising and your cosmic deck</small></button>
-    </section>
+    <section class="panel sky-now" id="skyNow" aria-label="Where the planets are today"></section>
     <details class="panel settings" id="settings">
       <summary>Settings</summary>
       <div class="settings-body">
@@ -628,7 +674,8 @@ body.still .tcard:not(.flipped) .back { animation: none; }
     <div class="hero">
       <p class="eyebrow">Ask the cards</p>
       <h2 id="h-ask">What's on your mind?</h2>
-      <p class="instr">Type your question, choose a spread, then shuffle the deck with your own hands.</p>
+      <p class="instr" id="lede">Every deck here is shuffled by you: your touch, the way your phone moves, the moon and the minute you ask.</p>
+      <div class="row left"><button class="btn ghost small" type="button" data-go="library">Learn the 78 cards</button><button class="btn ghost small" type="button" data-go="journal">Your journal</button></div>
     </div>
     <form class="panel" id="askForm" autocomplete="off">
       <div class="field">
@@ -663,6 +710,22 @@ body.still .tcard:not(.flipped) .back { animation: none; }
       <label class="check" for="rev"><input type="checkbox" id="rev" checked> Include reversed cards</label>
       <button class="btn primary" type="submit">Begin the shuffle</button>
     </form>
+  </section>
+
+  <!-- 1d. Friends -->
+  <section class="view" id="v-friends" aria-labelledby="h-friends">
+    <div class="hero">
+      <p class="eyebrow">Friends</p>
+      <h2 id="h-friends">Your people, written in the stars</h2>
+      <p class="instr">Add the people in your life to see how your charts fit together, and pull a connection spread for any pair.</p>
+    </div>
+    <section class="panel soon">
+      <p class="eyebrow">Coming in a future update</p>
+      <h3>Compatibility is on its way</h3>
+      <p>Soon you'll be able to save your friends' and partners' birth details, compare charts side by side, see where you click and where you clash, and share an invite link so friends can add themselves.</p>
+      <p>Until then, try a Love or Connection reading in Tarot.</p>
+      <div class="row left"><button class="btn ghost small" type="button" data-go="ask">Go to Tarot</button><button class="btn ghost small" type="button" data-go="cosmic">Make sure your chart is set up</button></div>
+    </section>
   </section>
 
   <!-- 1c. Cosmic profile -->
@@ -793,6 +856,12 @@ body.still .tcard:not(.flipped) .back { animation: none; }
 
   <footer class="foot"><button class="link" type="button" data-go="library">Learn the cards</button> · TarotParrot · an <a href="https://amarisct.github.io/Amaris/">amaris ct</a> project</footer>
 </main>
+<nav class="tabbar" id="tabbar" aria-label="Main">
+  <button type="button" data-go="home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Today</span></button>
+  <button type="button" data-go="ask" data-tab="tarot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3" width="10" height="15" rx="1.6" transform="rotate(12 12.5 10.5)"/><rect x="4.5" y="5" width="10" height="15" rx="1.6"/><path d="M9.5 10.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg><span>Tarot</span></button>
+  <button type="button" data-go="cosmic" data-tab="chart"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg><span>Chart</span></button>
+  <button type="button" data-go="friends" data-tab="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="9" r="3.2"/><circle cx="16" cy="10" r="2.6"/><path d="M3 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14 15.2c.6-.4 1.3-.6 2-.6 2.2 0 3.9 1.5 4.4 4.4"/></svg><span>Friends</span></button>
+</nav>
 <div class="toast" id="toast" role="status"></div>
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Card">
   <div class="vbox">
@@ -1817,6 +1886,153 @@ function computeChart(p) {
 }
 const fmtDeg = d => `${Math.floor(d)}°${String(Math.floor((d % 1) * 60)).padStart(2, "0")}′`;
 
+/* ===== Today: daily horoscope from today's sky against your own birth chart ===== */
+const ASPECTS = [
+  { key: "conjunction", angle: 0, orb: 6, glyph: "☌", verb: "meets", tone: 0 },
+  { key: "sextile", angle: 60, orb: 3, glyph: "⚹", verb: "opens a door for", tone: 1 },
+  { key: "square", angle: 90, orb: 4.5, glyph: "□", verb: "squares", tone: -1 },
+  { key: "trine", angle: 120, orb: 4.5, glyph: "△", verb: "flows with", tone: 1 },
+  { key: "opposition", angle: 180, orb: 5, glyph: "☍", verb: "opposes", tone: -1 }
+];
+// a conjunction feels like the planet that arrives: gentle planets soothe, hard ones press
+const CONJ_TONE = { Sun: 1, Moon: 0, Mercury: 0, Venus: 1, Mars: -1, Jupiter: 1, Saturn: -1, Uranus: -1, Neptune: 0, Pluto: -1 };
+const T_WEIGHT = { Moon: 1.6, Sun: 1.2, Mercury: 1.15, Venus: 1.25, Mars: 1.35, Jupiter: 1.7, Saturn: 2, Uranus: 1.8, Neptune: 1.6, Pluto: 1.9 };
+const FAST = new Set(["Moon", "Sun", "Mercury", "Venus", "Mars"]);
+const N_WEIGHT = { Sun: 1.5, Moon: 1.4, ASC: 1.4, MC: 1.2, Venus: 1.25, Mars: 1.1, Mercury: 1.1, Jupiter: .75, Saturn: .85, Uranus: .55, Neptune: .55, Pluto: .55 };
+const T_ENERGY = {
+  Sun: "The spotlight", Moon: "Today's mood", Mercury: "A busy mind", Venus: "Sweetness", Mars: "A rush of heat",
+  Jupiter: "A lucky streak", Saturn: "A test of patience", Uranus: "Sudden change", Neptune: "A dreamy haze", Pluto: "Deep change"
+};
+const N_TARGET = {
+  Sun: "your sense of self", Moon: "your feelings", Mercury: "the way you think and talk", Venus: "your love life and pleasures",
+  Mars: "your drive and temper", Jupiter: "your optimism", Saturn: "your sense of duty", Uranus: "your need for freedom",
+  Neptune: "your imagination", Pluto: "your inner power", ASC: "how you come across", MC: "your work and reputation"
+};
+const N_LABEL = { ASC: "rising sign", MC: "career point" };
+const ADVICE = {
+  Sun: [["Step forward and let yourself be seen.", "Take the lead on something small."], ["Don't fight for the spotlight; earn it quietly.", "Let someone else have the last word."]],
+  Moon: [["Trust your gut and honor what you need.", "Do one thing purely because it comforts you."], ["Feelings run high. Let them pass before you act on them.", "Name the feeling before you act on it."]],
+  Mercury: [["Say the thing, send the message, sign up.", "Write your ideas down while they're fresh."], ["Reread before you hit send.", "Ask a clarifying question before you assume."]],
+  Venus: [["Make plans that feel good. Yes to dessert.", "Tell someone what you appreciate about them."], ["Watch for mixed signals and impulse buys.", "Pause before buying or promising anything."]],
+  Mars: [["Use the fire: start, move, push.", "Put the energy into your body: walk, lift, dance."], ["Count to ten before you reply.", "Don't rush; speed costs you today."]],
+  Jupiter: [["Think bigger than usual. Doors are open.", "Say yes to the generous offer."], ["Easy on the overpromising.", "Trim the plan to what you can actually do."]],
+  Saturn: [["Steady effort now pays off for a long time.", "Finish one thing properly."], ["Delays are information, not rejection.", "Be patient with yourself; this is a slow lesson."]],
+  Uranus: [["Try the unusual option.", "Change one small routine and see what happens."], ["Expect plans to change, and keep some slack.", "Don't make big changes just to escape boredom."]],
+  Neptune: [["Make art, rest, daydream.", "Trust a hunch, then gently check it."], ["Double-check facts. Not everything is as it looks.", "Keep your boundaries clear and kind."]],
+  Pluto: [["Let go of what you have outgrown.", "Have the deeper conversation."], ["Notice where you are trying to control things.", "Loosen your grip, especially on outcomes."]]
+};
+// short, punchy lines for the top of the day, by the part of you being touched
+const HEADLINES = {
+  Sun: { easy: ["Main character energy, but make it kind.", "You're easier to say yes to today.", "Let yourself be the reason something good happens."], hard: ["Not every room needs your energy.", "Ego check: do you want to be right, or happy?", "You don't have to prove anything today."] },
+  Moon: { easy: ["Your heart is a reliable narrator today.", "Soft is a strength.", "Feed the part of you that's been patient."], hard: ["Your feelings are valid. Your conclusions might not be.", "Sleep on it before you text it.", "Not every mood needs an audience."] },
+  Mercury: { easy: ["Your words land exactly where you aim them.", "Ask the question. The answer is kinder than you think.", "Write it down; it's a good idea."], hard: ["Read it twice. Send it once.", "Say less, mean more.", "Miscommunication is likely. Clarify early."] },
+  Venus: { easy: ["Be a little easier to love today.", "Romance is in the small things.", "Pretty things, good people, slow mornings."], hard: ["Not everyone deserves your softest self.", "Want and need are not the same today.", "Keep your wallet and your heart in your own pocket."] },
+  Mars: { easy: ["Go first.", "Your energy is contagious. Aim it well.", "Do the hard thing before lunch."], hard: ["Pick your battles. Then skip most of them.", "Rushing costs more than waiting today.", "Anger is information, not instructions."] },
+  Jupiter: { easy: ["Say yes to the bigger version.", "Luck likes people who show up.", "Generosity comes back today."], hard: ["Big plans need small steps.", "More isn't always better.", "Don't promise what tomorrow-you has to deliver."] },
+  Saturn: { easy: ["Discipline feels like freedom today.", "Build something boring and lasting.", "Your patience is about to pay rent."], hard: ["Slow is not the same as stuck.", "Responsibility is heavy. Put some of it down.", "A no today protects a yes later."] },
+  Uranus: { easy: ["Break a routine on purpose.", "The weird idea is the right one.", "Freedom looks good on you."], hard: ["Expect the unexpected and wear comfortable shoes.", "Restless isn't the same as ready.", "Don't burn it down just to feel something new."] },
+  Neptune: { easy: ["Dream out loud.", "Your intuition is unusually clear.", "Make something beautiful and impractical."], hard: ["Wear your rose-colored glasses with caution.", "Escaping is resting with the lights off.", "Get the facts before you get attached."] },
+  Pluto: { easy: ["You are quietly becoming someone new.", "Power doesn't have to be loud.", "Let something end gracefully."], hard: ["Control is the opposite of trust.", "What you're holding onto is holding onto you.", "Intensity is not intimacy."] },
+  ASC: { easy: ["First impressions go your way.", "You look like someone who knows what they're doing.", "Show up as yourself; it's working."], hard: ["People may misread you. Say what you mean.", "Your face is saying more than your words.", "Let others go first today."] },
+  MC: { easy: ["Someone important is noticing your work.", "Ambition is in the air. Breathe it in.", "Ask for the opportunity."], hard: ["Work wants more from you than it gives back. Set the line.", "Reputation over reaction.", "Not today, boss."] }
+};
+const DO_DONT = {
+  Sun: [["visibility", "leadership", "a fresh haircut", "saying yes"], ["showing off", "comparison", "people-pleasing", "overcommitting"]],
+  Moon: [["comfort food", "calling home", "journaling", "an early night"], ["mood texting", "old grudges", "skipping meals", "doom scrolling"]],
+  Mercury: [["the hard conversation", "emails", "learning something", "making lists"], ["gossip", "assumptions", "signing in a rush", "group chats"]],
+  Venus: [["flirting", "flowers", "a date", "getting dressed up"], ["impulse buys", "mixed signals", "exes", "settling"]],
+  Mars: [["working out", "starting the project", "asking directly", "cleaning out a closet"], ["arguments", "speeding", "ultimatums", "picking fights"]],
+  Jupiter: [["applying", "travel plans", "generosity", "thinking big"], ["overpromising", "seconds and thirds", "preaching", "overspending"]],
+  Saturn: [["budgets", "routines", "keeping promises", "finishing things"], ["harsh self-talk", "shortcuts", "skipping rest", "guilt"]],
+  Uranus: [["trying something new", "rearranging furniture", "a solo adventure", "honesty"], ["quitting on impulse", "rebelling for fun", "chaos", "ghosting"]],
+  Neptune: [["music", "art", "naps", "meditation"], ["wishful thinking", "vague plans", "rescuing people", "late nights"]],
+  Pluto: [["deep cleaning", "therapy", "letting go", "honest talks"], ["jealousy", "power struggles", "secrets", "obsessing"]],
+  ASC: [["a new look", "introductions", "being first", "good posture"], ["bad first impressions", "hiding", "sarcasm", "oversharing"]],
+  MC: [["pitching", "networking", "updating your résumé", "asking for a raise"], ["office drama", "burnout", "unpaid favors", "missing deadlines"]]
+};
+const AREAS = [
+  { key: "love", label: "Love", targets: { Venus: 1, Moon: .7, ASC: .3 } },
+  { key: "work", label: "Work", targets: { MC: 1, Saturn: .8, Sun: .5, Mars: .3 } },
+  { key: "mind", label: "Mind", targets: { Mercury: 1, Moon: .4, Uranus: .3 } },
+  { key: "energy", label: "Energy", targets: { Mars: 1, Sun: .7, ASC: .5 } }
+];
+const AREA_WORD = {
+  love: { up: "Warm and open", down: "Tender, so go gently", even: "Steady" },
+  work: { up: "Momentum is on your side", down: "Pressure is up; pace yourself", even: "Business as usual" },
+  mind: { up: "Clear and quick", down: "Busy and a little scattered", even: "Calm" },
+  energy: { up: "Strong and motivated", down: "Running hot or low; rest counts", even: "Even" }
+};
+
+function dayHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const pickBy = (arr, seed) => arr[((seed >>> 11) ^ (seed >>> 3)) % arr.length];
+const sepAngle = (a, b) => { const d = Math.abs(norm(a) - norm(b)) % 360; return d > 180 ? 360 - d : d; };
+
+function skyAt(date) {
+  const t = Astronomy.MakeTime(date), t2 = Astronomy.MakeTime(new Date(date.getTime() + 864e5));
+  return PLANETS.map(pl => {
+    const lon = norm(bodyLon(pl.key, t)), next = norm(bodyLon(pl.key, t2));
+    const retro = pl.key !== "Sun" && pl.key !== "Moon" && ((next - lon + 540) % 360 - 180) < 0;
+    return { ...pl, lon, next, sign: Math.floor(lon / 30), deg: lon % 30, retro };
+  });
+}
+
+function dailyHoroscope(profile, now = new Date()) {
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+  const dayKeyStr = `${day.getFullYear()}-${day.getMonth() + 1}-${day.getDate()}`;
+  const natal = computeChart(profile), sky = skyAt(day);
+  const points = natal.placements.map(p => ({ key: p.key, label: p.label, lon: p.lon, glyph: p.glyph }));
+  if (natal.asc != null) points.push({ key: "ASC", label: "rising sign", lon: natal.asc, glyph: "↑" }, { key: "MC", label: "career point", lon: natal.mc, glyph: "MC" });
+  const hits = [];
+  for (const t of sky) for (const n of points) {
+    const sep = sepAngle(t.lon, n.lon);
+    for (const a of ASPECTS) {
+      const orb = Math.abs(sep - a.angle), maxOrb = t.key === "Moon" ? a.orb + 1 : a.orb;
+      if (orb > maxOrb) continue;
+      const tone = a.key === "conjunction" ? CONJ_TONE[t.key] : a.tone;
+      const nextOrb = Math.abs(sepAngle(t.next, n.lon) - a.angle);
+      const strength = (1 - orb / maxOrb * .85) * T_WEIGHT[t.key] * N_WEIGHT[n.key];
+      hits.push({ t, n, a, orb, tone, strength, building: nextOrb < orb });
+    }
+  }
+  hits.sort((x, y) => y.strength - x.strength);
+  const daily = hits.filter(h => FAST.has(h.t.key)), themes = hits.filter(h => !FAST.has(h.t.key));
+  const seed = dayHash(dayKeyStr + profile.date + (profile.time || ""));
+  // the Moon changes every day, so its strongest contact leads the headline when it's close in strength
+  const moonHit = daily.find(h => h.t.key === "Moon");
+  const top = moonHit && daily[0] && moonHit.strength >= daily[0].strength * .55 ? moonHit : (daily[0] || hits[0]);
+  const nTitle = n => n.key === "ASC" || n.key === "MC" ? `your ${N_LABEL[n.key]}` : `your ${n.label}`;
+  const headline = top ? pickBy(HEADLINES[top.n.key][top.tone >= 0 ? "easy" : "hard"], seed) : "A quiet sky. Make your own weather.";
+  // do / don't: easy contacts feed the do list, tense ones the don't list
+  const take = (list, idx, n, used) => { const out = []; for (const h of list) { const pool = DO_DONT[h.n.key][idx]; const w = pool[(seed + out.length + h.t.key.length) % pool.length]; if (!used.has(w)) { used.add(w); out.push(w); } if (out.length >= n) break; } return out; };
+  const used = new Set();
+  let dos = take(daily.filter(h => h.tone > 0).concat(themes.filter(h => h.tone > 0)), 0, 3, used), donts = take(daily.filter(h => h.tone < 0).concat(themes.filter(h => h.tone < 0)), 1, 3, used);
+  const fill = (arr, idx) => { const keys = ["Moon", "Venus", "Mercury", "Sun", "Mars", "Saturn"]; let k = seed; while (arr.length < 3) { const pool = DO_DONT[keys[k % keys.length]][idx]; const w = pool[(k >> 3) % pool.length]; if (!used.has(w)) { used.add(w); arr.push(w); } k++; } return arr; };
+  dos = fill(dos, 0); donts = fill(donts, 1);
+  const areas = AREAS.map(ar => {
+    let score = 0, pos = 0, neg = 0;
+    hits.forEach(h => { const w = ar.targets[h.n.key]; if (!w) return; const v = h.tone * h.strength * w * (FAST.has(h.t.key) ? 1 : .5); score += v; if (v > 0) pos += v; if (v < 0) neg -= v; });
+    const state = score > .55 ? "up" : score < -.55 ? "down" : "even";
+    return { ...ar, score, state, word: AREA_WORD[ar.key][state], mixed: pos > .5 && neg > .5 };
+  });
+  const adviceUsed = {};
+  const adviceFor = h => { const k = h.t.key + (h.tone >= 0 ? 0 : 1), i = adviceUsed[k] = (adviceUsed[k] || 0) + 1; return i <= 2 ? ADVICE[h.t.key][h.tone >= 0 ? 0 : 1][i - 1] : ""; };
+  const describe = h => ({
+    title: `${h.t.label} ${h.a.verb} ${nTitle(h.n)}`, glyph: `${h.t.glyph} ${h.a.glyph} ${h.n.glyph}`, tone: h.tone, building: h.building,
+    text: `${T_ENERGY[h.t.key]} ${h.tone > 0 ? "supports" : h.tone < 0 ? "stirs up" : "lights up"} ${N_TARGET[h.n.key]}.${(a => a ? " " + a : "")(adviceFor(h))}`,
+    detail: `${h.t.label} in ${SIGN[h.t.sign].name}${h.t.retro ? " (retrograde)" : ""} · ${h.a.key} · ${h.orb.toFixed(1)}° from exact, ${h.building ? "building" : "easing"}`
+  });
+  const transits = daily.slice(0, 5).map(describe), longThemes = themes.slice(0, 3).map(describe);
+  const moon = sky[1], retros = sky.filter(p => p.retro);
+  return { day, headline, dos, donts, areas, transits, themes: longThemes, moonSign: SIGN[moon.sign].name, retros, sky, natal };
+}
+
+// for everyone, with or without a chart
+function skyToday(now = new Date()) {
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+  const sky = skyAt(day);
+  return { sky, retros: sky.filter(p => p.retro), mercuryRx: sky[2].retro };
+}
+
 /* ===== Original card art for TarotParrot, drawn as SVG ===== */
 const ART = (() => {
   const INK = "#4a2f17";
@@ -2496,11 +2712,16 @@ function syncSoundBtn() {
 }
 
 let current = "home";
+function setTab(name) {
+  const TAB = { home: "home", cosmic: "chart", friends: "friends" }[name] || "tarot";
+  $$("#tabbar button").forEach(b => { const on = b.dataset.tab === TAB; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+}
 function go(name) {
   const prev = current; current = name;
   $$(".view").forEach(v => v.classList.toggle("active", v.id === "v-" + name));
   window.scrollTo(0, 0);
   if (prev === "shuffle" && name !== "shuffle") stopMotion();
+  setTab(name);
   ({ home: enterHome, ask: enterAsk, cosmic: enterCosmic, shuffle: enterShuffle, cut: enterCut, pick: enterPick, journal: enterJournal, library: enterLibrary })[name]?.();
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
@@ -2538,8 +2759,8 @@ $("#bday").addEventListener("keydown", e => { if (e.key === "Enter") { e.prevent
 showBirthday();
 
 function enterHome() {
-  renderDaily(); renderCosmicSummary(); renderMoonToday();
-  $("#skyLine").textContent = skyLine();
+  renderToday(); renderDaily(); renderMoonToday(); renderSkyNow();
+  $("#skyLine").textContent = skyLine().replace(/^[^·]+·\s*/, "");
 }
 function enterAsk() {
   showYearCard();
@@ -3407,6 +3628,33 @@ applyStill();
 
 function setSound(v) { Sound.set(v); syncSoundBtn(); if (v) Sound.chirp(); toast(v ? "Sound on" : "Sound off"); }
 
+
+/* ---------- Today: your daily horoscope ---------- */
+function renderToday() {
+  const now = new Date(), p = cosmicProfile(), el = $("#horoscope");
+  $("#todayDate").textContent = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+  if (!p) {
+    $("#h-home").textContent = "A little birdie told me.";
+    el.innerHTML = `<div class="panel setup"><p class="eyebrow">Your daily horoscope</p><h3>Let the birdie read your chart</h3><p>Add your birth date, time and city once. Every day after, TarotParrot compares the sky to your own chart and tells you what it means for you, with a card to match.</p><div class="row left"><button class="btn primary" type="button" data-go="cosmic">Set up my chart</button><button class="btn ghost" type="button" data-go="ask">Ask the cards instead</button></div><p class="hint">Takes about a minute. Your birth details stay on this device.</p></div>`;
+    return;
+  }
+  let h; try { h = dailyHoroscope(p, now); } catch (e) { el.innerHTML = ""; return; }
+  const P = h.natal.placements, name = p.name ? esc(p.name) : "";
+  $("#h-home").textContent = h.headline;
+  const big = `${SIGN[P[0].sign].glyph} ${SIGN[P[0].sign].name} sun · ${SIGN[P[1].sign].glyph} ${SIGN[P[1].sign].name} moon${h.natal.asc != null ? ` · ${SIGN[h.natal.ascSign].glyph} ${SIGN[h.natal.ascSign].name} rising` : ""}`;
+  el.innerHTML = `
+<p class="for-you">${name ? `For ${name} · ` : ""}${big}</p>
+<div class="dodont"><div class="panel"><p class="vlabel">Do</p><ul>${h.dos.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div><div class="panel"><p class="vlabel">Don't</p><ul>${h.donts.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div></div>
+<div class="panel areas"><p class="vlabel">Your day at a glance</p>${h.areas.map(a => `<div class="area"><span class="area-k">${a.label}</span><span class="meter m-${a.state}" aria-hidden="true"><i></i><i></i><i></i></span><span class="area-w">${esc(a.word)}${a.mixed ? " · mixed" : ""}</span></div>`).join("")}</div>
+${h.transits.length ? `<div class="panel transits"><p class="vlabel">What's happening in your chart today</p>${h.transits.map(t => `<article class="transit t-${t.tone > 0 ? "easy" : t.tone < 0 ? "hard" : "neutral"}"><p class="tglyph" aria-hidden="true">${t.glyph}</p><div><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p><p class="hint">${esc(t.detail)}</p></div></article>`).join("")}</div>` : ""}
+${h.themes.length ? `<details class="panel themes"><summary>Big themes right now</summary><p class="hint">Slow-moving planets shape the background of your weeks and months.</p>${h.themes.map(t => `<article class="transit t-${t.tone > 0 ? "easy" : t.tone < 0 ? "hard" : "neutral"}"><p class="tglyph" aria-hidden="true">${t.glyph}</p><div><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p><p class="hint">${esc(t.detail)}</p></div></article>`).join("")}</details>` : ""}
+<p class="symbolic">Astrology is symbolic: use it to reflect, not to decide for you.</p>`;
+}
+function renderSkyNow() {
+  let s; try { s = skyToday(); } catch (e) { $("#skyNow").innerHTML = ""; return; }
+  $("#skyNow").innerHTML = `<p class="eyebrow">The sky today</p>${s.mercuryRx ? `<p class="alert">Mercury is retrograde. Back up your files, reread messages, and give plans extra room.</p>` : ""}<ul class="skylist">${s.sky.map(pl => `<li><span class="pg">${pl.glyph}</span><b>${pl.label}</b><span>${SIGN[pl.sign].glyph} ${SIGN[pl.sign].name} ${Math.floor(pl.deg)}°${pl.retro ? ' <abbr title="retrograde">℞</abbr>' : ""}</span></li>`).join("")}</ul>${s.retros.length ? `<p class="hint">Retrograde now: ${s.retros.map(r => r.label).join(", ")}. Retrogrades are times to review and redo rather than start fresh.</p>` : ""}`;
+}
+
 /* ---------- cosmic profile ---------- */
 const CKEY = "tp.cosmic.v1";
 const cosmicProfile = () => store.get(CKEY, null);
@@ -3459,7 +3707,7 @@ $("#cosmicForm").addEventListener("submit", e => {
   store.set(CKEY, p);
   if (!savedBday) { savedBday = date; savePrefs(); showBirthday(); }
   cosmicEditing = false; Sound.chime(); Haptic.buzz([15, 50, 20]);
-  enterCosmic(); window.scrollTo(0, 0);
+  enterCosmic(); window.scrollTo(0, 0); toast("Your chart is ready. Your daily horoscope is on Today.");
 });
 function chartWheel(ch) {
   const C = 170, R1 = 160, R2 = 128, R3 = 92, base = ch.asc != null ? ch.asc : 0;
@@ -3570,6 +3818,7 @@ $("#lTouch").textContent = COPY.l1;
 $("#lMotion").textContent = COPY.l2;
 $("#installBtn").textContent = COPY.install;
 updateJCount();
+setTab("home");
 enterHome();
 })();
 

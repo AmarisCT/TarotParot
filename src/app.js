@@ -267,11 +267,16 @@ function syncSoundBtn() {
 }
 
 let current = "home";
+function setTab(name) {
+  const TAB = { home: "home", cosmic: "chart", friends: "friends" }[name] || "tarot";
+  $$("#tabbar button").forEach(b => { const on = b.dataset.tab === TAB; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+}
 function go(name) {
   const prev = current; current = name;
   $$(".view").forEach(v => v.classList.toggle("active", v.id === "v-" + name));
   window.scrollTo(0, 0);
   if (prev === "shuffle" && name !== "shuffle") stopMotion();
+  setTab(name);
   ({ home: enterHome, ask: enterAsk, cosmic: enterCosmic, shuffle: enterShuffle, cut: enterCut, pick: enterPick, journal: enterJournal, library: enterLibrary })[name]?.();
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
@@ -309,8 +314,8 @@ $("#bday").addEventListener("keydown", e => { if (e.key === "Enter") { e.prevent
 showBirthday();
 
 function enterHome() {
-  renderDaily(); renderCosmicSummary(); renderMoonToday();
-  $("#skyLine").textContent = skyLine();
+  renderToday(); renderDaily(); renderMoonToday(); renderSkyNow();
+  $("#skyLine").textContent = skyLine().replace(/^[^·]+·\s*/, "");
 }
 function enterAsk() {
   showYearCard();
@@ -1178,6 +1183,33 @@ applyStill();
 
 function setSound(v) { Sound.set(v); syncSoundBtn(); if (v) Sound.chirp(); toast(v ? "Sound on" : "Sound off"); }
 
+
+/* ---------- Today: your daily horoscope ---------- */
+function renderToday() {
+  const now = new Date(), p = cosmicProfile(), el = $("#horoscope");
+  $("#todayDate").textContent = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+  if (!p) {
+    $("#h-home").textContent = "A little birdie told me.";
+    el.innerHTML = `<div class="panel setup"><p class="eyebrow">Your daily horoscope</p><h3>Let the birdie read your chart</h3><p>Add your birth date, time and city once. Every day after, TarotParrot compares the sky to your own chart and tells you what it means for you, with a card to match.</p><div class="row left"><button class="btn primary" type="button" data-go="cosmic">Set up my chart</button><button class="btn ghost" type="button" data-go="ask">Ask the cards instead</button></div><p class="hint">Takes about a minute. Your birth details stay on this device.</p></div>`;
+    return;
+  }
+  let h; try { h = dailyHoroscope(p, now); } catch (e) { el.innerHTML = ""; return; }
+  const P = h.natal.placements, name = p.name ? esc(p.name) : "";
+  $("#h-home").textContent = h.headline;
+  const big = `${SIGN[P[0].sign].glyph} ${SIGN[P[0].sign].name} sun · ${SIGN[P[1].sign].glyph} ${SIGN[P[1].sign].name} moon${h.natal.asc != null ? ` · ${SIGN[h.natal.ascSign].glyph} ${SIGN[h.natal.ascSign].name} rising` : ""}`;
+  el.innerHTML = `
+<p class="for-you">${name ? `For ${name} · ` : ""}${big}</p>
+<div class="dodont"><div class="panel"><p class="vlabel">Do</p><ul>${h.dos.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div><div class="panel"><p class="vlabel">Don't</p><ul>${h.donts.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div></div>
+<div class="panel areas"><p class="vlabel">Your day at a glance</p>${h.areas.map(a => `<div class="area"><span class="area-k">${a.label}</span><span class="meter m-${a.state}" aria-hidden="true"><i></i><i></i><i></i></span><span class="area-w">${esc(a.word)}${a.mixed ? " · mixed" : ""}</span></div>`).join("")}</div>
+${h.transits.length ? `<div class="panel transits"><p class="vlabel">What's happening in your chart today</p>${h.transits.map(t => `<article class="transit t-${t.tone > 0 ? "easy" : t.tone < 0 ? "hard" : "neutral"}"><p class="tglyph" aria-hidden="true">${t.glyph}</p><div><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p><p class="hint">${esc(t.detail)}</p></div></article>`).join("")}</div>` : ""}
+${h.themes.length ? `<details class="panel themes"><summary>Big themes right now</summary><p class="hint">Slow-moving planets shape the background of your weeks and months.</p>${h.themes.map(t => `<article class="transit t-${t.tone > 0 ? "easy" : t.tone < 0 ? "hard" : "neutral"}"><p class="tglyph" aria-hidden="true">${t.glyph}</p><div><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p><p class="hint">${esc(t.detail)}</p></div></article>`).join("")}</details>` : ""}
+<p class="symbolic">Astrology is symbolic: use it to reflect, not to decide for you.</p>`;
+}
+function renderSkyNow() {
+  let s; try { s = skyToday(); } catch (e) { $("#skyNow").innerHTML = ""; return; }
+  $("#skyNow").innerHTML = `<p class="eyebrow">The sky today</p>${s.mercuryRx ? `<p class="alert">Mercury is retrograde. Back up your files, reread messages, and give plans extra room.</p>` : ""}<ul class="skylist">${s.sky.map(pl => `<li><span class="pg">${pl.glyph}</span><b>${pl.label}</b><span>${SIGN[pl.sign].glyph} ${SIGN[pl.sign].name} ${Math.floor(pl.deg)}°${pl.retro ? ' <abbr title="retrograde">℞</abbr>' : ""}</span></li>`).join("")}</ul>${s.retros.length ? `<p class="hint">Retrograde now: ${s.retros.map(r => r.label).join(", ")}. Retrogrades are times to review and redo rather than start fresh.</p>` : ""}`;
+}
+
 /* ---------- cosmic profile ---------- */
 const CKEY = "tp.cosmic.v1";
 const cosmicProfile = () => store.get(CKEY, null);
@@ -1230,7 +1262,7 @@ $("#cosmicForm").addEventListener("submit", e => {
   store.set(CKEY, p);
   if (!savedBday) { savedBday = date; savePrefs(); showBirthday(); }
   cosmicEditing = false; Sound.chime(); Haptic.buzz([15, 50, 20]);
-  enterCosmic(); window.scrollTo(0, 0);
+  enterCosmic(); window.scrollTo(0, 0); toast("Your chart is ready. Your daily horoscope is on Today.");
 });
 function chartWheel(ch) {
   const C = 170, R1 = 160, R2 = 128, R3 = 92, base = ch.asc != null ? ch.asc : 0;
@@ -1341,5 +1373,6 @@ $("#lTouch").textContent = COPY.l1;
 $("#lMotion").textContent = COPY.l2;
 $("#installBtn").textContent = COPY.install;
 updateJCount();
+setTab("home");
 enterHome();
 })();

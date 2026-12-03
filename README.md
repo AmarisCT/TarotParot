@@ -8,6 +8,9 @@ An [amaris ct](https://amarisct.github.io/Amaris/) project.
 
 ## Features
 
+- **Co-Star-style layout:** tabs for Today, Tarot, Chart and Friends (compatibility coming soon).
+- **Daily horoscope (Today tab):** each day TarotParrot compares the current sky with your own birth chart (aspects with orbs, fast planets for the day, slow planets as big themes) and turns it into a headline, Do and Don't lists, a love/work/mind/energy glance, and plain-language explanations. Plus card of the day, the moon today and where every planet is, with Mercury retrograde alerts.
+
 - **Readings that answer the question,** in softer, symbolic language ("the cards suggest…"), never claiming certainty about other people or the future.
 - **Cards read together:** each reading explains how key cards support, pull against, or echo each other, using their elements, positions and reversals.
 - **Question types:** The app reads the topic (love, work, money, health, family, friends, home, studies, creative work, life path) and the kind of question: yes-or-no, when, how, why, how someone feels, how something will turn out, or a choice between two options. Each reading opens with a direct answer, then explains it through the cards' positions.

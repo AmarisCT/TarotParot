@@ -52,25 +52,18 @@
 
   <!-- 1. Ask -->
   <section class="view active" id="v-home" aria-labelledby="h-home">
-    <div class="hero">
-      <div class="hero-art" id="heroArt"></div>
-      <p class="eyebrow" id="skyLine">Tonight's sky</p>
-      <h1 id="h-home">A little birdie told me.</h1>
-      <p class="lede" id="lede">Every deck here is shuffled by you: your touch, the way your phone moves, the moon and the minute you ask. No two shuffles are ever the same.</p>
-      <div class="hero-ctas">
-        <button class="btn primary" type="button" data-go="ask">Ask the cards</button>
-        <button class="btn ghost" type="button" data-go="cosmic">Your cosmic profile</button>
+    <div class="today-head">
+      <div class="hero-art small" id="heroArt"></div>
+      <div>
+        <p class="eyebrow" id="todayDate">Today</p>
+        <h1 id="h-home" class="today-h">A little birdie told me.</h1>
+        <p class="eyebrow soft" id="skyLine"></p>
       </div>
     </div>
+    <section class="horoscope" id="horoscope" aria-label="Your daily horoscope"></section>
     <section class="panel daily" id="daily" aria-label="Card of the day"></section>
-    <section class="panel cosmic-sum" id="cosmicSummary" aria-label="Your cosmic profile"></section>
     <section class="panel moon-today" id="moonToday" aria-label="The moon today"></section>
-    <section class="explore" aria-label="Explore">
-      <button class="tile" type="button" data-go="ask"><span class="tile-k">Readings</span><b>Ask the cards</b><small>Ten spreads, from a quick yes or no to the Celtic Cross</small></button>
-      <button class="tile" type="button" data-go="library"><span class="tile-k">Learn</span><b>The 78 cards</b><small>Every meaning, upright and reversed</small></button>
-      <button class="tile" type="button" data-go="journal"><span class="tile-k">Journal</span><b>Your readings</b><small>Notes, favorites and what came true</small></button>
-      <button class="tile" type="button" data-go="cosmic"><span class="tile-k">Astrology</span><b>Your birth chart</b><small>Sun, moon, rising and your cosmic deck</small></button>
-    </section>
+    <section class="panel sky-now" id="skyNow" aria-label="Where the planets are today"></section>
     <details class="panel settings" id="settings">
       <summary>Settings</summary>
       <div class="settings-body">
@@ -95,7 +88,8 @@
     <div class="hero">
       <p class="eyebrow">Ask the cards</p>
       <h2 id="h-ask">What's on your mind?</h2>
-      <p class="instr">Type your question, choose a spread, then shuffle the deck with your own hands.</p>
+      <p class="instr" id="lede">Every deck here is shuffled by you: your touch, the way your phone moves, the moon and the minute you ask.</p>
+      <div class="row left"><button class="btn ghost small" type="button" data-go="library">Learn the 78 cards</button><button class="btn ghost small" type="button" data-go="journal">Your journal</button></div>
     </div>
     <form class="panel" id="askForm" autocomplete="off">
       <div class="field">
@@ -130,6 +124,22 @@
       <label class="check" for="rev"><input type="checkbox" id="rev" checked> Include reversed cards</label>
       <button class="btn primary" type="submit">Begin the shuffle</button>
     </form>
+  </section>
+
+  <!-- 1d. Friends -->
+  <section class="view" id="v-friends" aria-labelledby="h-friends">
+    <div class="hero">
+      <p class="eyebrow">Friends</p>
+      <h2 id="h-friends">Your people, written in the stars</h2>
+      <p class="instr">Add the people in your life to see how your charts fit together, and pull a connection spread for any pair.</p>
+    </div>
+    <section class="panel soon">
+      <p class="eyebrow">Coming in a future update</p>
+      <h3>Compatibility is on its way</h3>
+      <p>Soon you'll be able to save your friends' and partners' birth details, compare charts side by side, see where you click and where you clash, and share an invite link so friends can add themselves.</p>
+      <p>Until then, try a Love or Connection reading in Tarot.</p>
+      <div class="row left"><button class="btn ghost small" type="button" data-go="ask">Go to Tarot</button><button class="btn ghost small" type="button" data-go="cosmic">Make sure your chart is set up</button></div>
+    </section>
   </section>
 
   <!-- 1c. Cosmic profile -->
@@ -260,6 +270,12 @@
 
   <footer class="foot"><button class="link" type="button" data-go="library">Learn the cards</button> · TarotParrot · an <a href="https://amarisct.github.io/Amaris/">amaris ct</a> project</footer>
 </main>
+<nav class="tabbar" id="tabbar" aria-label="Main">
+  <button type="button" data-go="home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Today</span></button>
+  <button type="button" data-go="ask" data-tab="tarot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3" width="10" height="15" rx="1.6" transform="rotate(12 12.5 10.5)"/><rect x="4.5" y="5" width="10" height="15" rx="1.6"/><path d="M9.5 10.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2-1.45-1.4 2-.3z"/></svg><span>Tarot</span></button>
+  <button type="button" data-go="cosmic" data-tab="chart"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg><span>Chart</span></button>
+  <button type="button" data-go="friends" data-tab="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="9" r="3.2"/><circle cx="16" cy="10" r="2.6"/><path d="M3 19c.6-3.2 2.9-5 5.5-5s4.9 1.8 5.5 5M14 15.2c.6-.4 1.3-.6 2-.6 2.2 0 3.9 1.5 4.4 4.4"/></svg><span>Friends</span></button>
+</nav>
 <div class="toast" id="toast" role="status"></div>
 <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="Card">
   <div class="vbox">
