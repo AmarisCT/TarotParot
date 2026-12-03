@@ -1226,7 +1226,7 @@ function findCity(text) {
 function enterCosmic() {
   const p = cosmicProfile();
   if (!p || cosmicEditing) {
-    $("#cosmicForm").hidden = false; $("#cosmicResult").hidden = true; $("#cosmicIntro").hidden = false;
+    $("#cosmicForm").hidden = false; $("#cosmicResult").hidden = true; $("#cosmicIntro").hidden = false; $("#v-cosmic > .hero").hidden = false;
     $("#cCancel").hidden = !p;
     if (p) {
       $("#cName").value = p.name || ""; $("#cDate").value = p.date; $("#cTime").value = p.time || ""; $("#cNoTime").checked = !!p.unknownTime; $("#cTime").disabled = !!p.unknownTime;
@@ -1235,7 +1235,7 @@ function enterCosmic() {
     } else if (savedBday) $("#cDate").value = savedBday;
     return;
   }
-  $("#cosmicForm").hidden = true; $("#cosmicIntro").hidden = true; $("#cosmicResult").hidden = false;
+  $("#cosmicForm").hidden = true; $("#cosmicIntro").hidden = true; $("#cosmicResult").hidden = false; $("#v-cosmic > .hero").hidden = true;
   renderCosmic(p);
 }
 $("#cCancel").addEventListener("click", () => { cosmicEditing = false; enterCosmic(); });
