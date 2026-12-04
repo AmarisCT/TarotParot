@@ -129,7 +129,7 @@ function dailyHoroscope(profile, now = new Date()) {
   const adviceUsed = {};
   const adviceFor = h => { const k = h.t.key + (h.tone >= 0 ? 0 : 1), i = adviceUsed[k] = (adviceUsed[k] || 0) + 1; return i <= 2 ? ADVICE[h.t.key][h.tone >= 0 ? 0 : 1][i - 1] : ""; };
   const describe = h => ({
-    title: `${h.t.label} ${h.a.verb} ${nTitle(h.n)}`, glyph: `${h.t.glyph} ${h.a.glyph} ${h.n.glyph}`, tone: h.tone, building: h.building,
+    nkey: h.n.key, tlabel: h.t.label, verb: h.a.verb, title: `${h.t.label} ${h.a.verb} ${nTitle(h.n)}`, glyph: `${h.t.glyph} ${h.a.glyph} ${h.n.glyph}`, tone: h.tone, building: h.building,
     text: `${T_ENERGY[h.t.key]} ${h.tone > 0 ? "supports" : h.tone < 0 ? "stirs up" : "lights up"} ${N_TARGET[h.n.key]}.${(a => a ? " " + a : "")(adviceFor(h))}`,
     detail: `${h.t.label} in ${SIGN[h.t.sign].name}${h.t.retro ? " (retrograde)" : ""} · ${h.a.key} · ${h.orb.toFixed(1)}° from exact, ${h.building ? "building" : "easing"}`
   });

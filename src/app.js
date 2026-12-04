@@ -282,6 +282,39 @@ function go(name) {
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
 
 /* ---------- 1. ask ---------- */
+
+/* ---------- date and time pickers: plain drop-downs that work the same on every phone ---------- */
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function makeDatePicker(pfx, hidden) {
+  const m = $("#" + pfx + "M"), d = $("#" + pfx + "D"), y = $("#" + pfx + "Y"), h = $("#" + hidden), thisYear = new Date().getFullYear();
+  m.innerHTML = '<option value="">Month</option>' + MONTHS.map((n, i) => `<option value="${i + 1}">${n}</option>`).join("");
+  y.innerHTML = '<option value="">Year</option>' + Array.from({ length: thisYear - 1899 }, (_, i) => thisYear - i).map(v => `<option value="${v}">${v}</option>`).join("");
+  const days = () => new Date(2000, +m.value || 1, 0).getDate(); // month only, so Feb 29 is always pickable
+  const leapCheck = () => { if (m.value === "2" && d.value === "29" && y.value && new Date(+y.value, 1, 29).getMonth() !== 1) { d.value = ""; toast(`${y.value} wasn't a leap year, so there's no February 29. Pick another day.`); d.focus(); } };
+  const fillDays = () => { const keep = d.value, n = days(); d.innerHTML = '<option value="">Day</option>' + Array.from({ length: n }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join(""); d.value = keep && +keep <= n ? keep : ""; };
+  const sync = () => { h.value = m.value && d.value && y.value ? `${y.value}-${String(m.value).padStart(2, "0")}-${String(d.value).padStart(2, "0")}` : ""; };
+  fillDays();
+  m.addEventListener("change", () => { fillDays(); leapCheck(); sync(); }); y.addEventListener("change", () => { leapCheck(); sync(); }); d.addEventListener("change", () => { leapCheck(); sync(); });
+  return {
+    set(iso) { const [yy, mm, dd] = (iso || "").split("-").map(Number); y.value = yy ? String(yy) : ""; m.value = mm ? String(mm) : ""; fillDays(); d.value = dd ? String(dd) : ""; sync(); },
+    get() { sync(); return h.value; },
+    focus() { m.focus(); }
+  };
+}
+function makeTimePicker() {
+  const hh = $("#cTimeH"), mi = $("#cTimeMi"), ap = $("#cTimeAP"), h = $("#cTime");
+  hh.innerHTML = '<option value="">Hour</option>' + Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
+  mi.innerHTML = '<option value="">Min</option>' + Array.from({ length: 60 }, (_, i) => `<option value="${i}">${String(i).padStart(2, "0")}</option>`).join("");
+  const sync = () => { if (!hh.value || mi.value === "") { h.value = ""; return; } let H = +hh.value % 12; if (ap.value === "PM") H += 12; h.value = `${String(H).padStart(2, "0")}:${String(mi.value).padStart(2, "0")}`; };
+  [hh, mi, ap].forEach(x => x.addEventListener("change", sync));
+  return {
+    set(t) { if (!t) { hh.value = ""; mi.value = ""; ap.value = "AM"; sync(); return; } const [H, M] = t.split(":").map(Number); ap.value = H >= 12 ? "PM" : "AM"; hh.value = String(H % 12 || 12); mi.value = String(M); sync(); },
+    get() { sync(); return h.value; },
+    disable(v) { [hh, mi, ap].forEach(x => { x.disabled = v; }); }
+  };
+}
+const bdayPick = makeDatePicker("bdayS", "bday"), cDatePick = makeDatePicker("cDateS", "cDate"), cTimePick = makeTimePicker();
+
 const prefs = store.get("tp.prefs", {});
 let savedBday = prefs.bday || "";
 if (prefs.reversals === false) $("#rev").checked = false;
@@ -298,19 +331,19 @@ function showBirthday() {
 }
 function editBirthday(open) {
   $("#bdayView").hidden = open; $("#bdayEditBox").hidden = !open;
-  if (open) { $("#bday").value = savedBday; $("#bdayErr").textContent = ""; $("#bday").focus(); }
+  if (open) { bdayPick.set(savedBday); $("#bdayErr").textContent = ""; bdayPick.focus(); }
   else $("#bdayEdit").focus();
 }
 $("#bdayEdit").addEventListener("click", () => editBirthday(true));
 $("#bdayCancel").addEventListener("click", () => editBirthday(false));
 $("#bdaySave").addEventListener("click", () => {
-  const v = $("#bday").value;
+  const v = bdayPick.get();
   if (!v || !birthCard(v)) { $("#bdayErr").textContent = "Pick your full birthday: month, day and year."; return; }
   if (new Date(v) > new Date()) { $("#bdayErr").textContent = "That date is in the future. Check the year."; return; }
   savedBday = v; savePrefs(); showBirthday(); editBirthday(false); toast("Birthday saved");
 });
 $("#bdayRemove").addEventListener("click", () => { savedBday = ""; savePrefs(); showBirthday(); toast("Birthday removed"); });
-$("#bday").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("#bdaySave").click(); } });
+
 showBirthday();
 
 function enterHome() {
@@ -923,31 +956,115 @@ $("#viewer").addEventListener("touchend", e => { if (swipeX == null) return; con
 /* ---------- card of the day ---------- */
 const DKEY = "tp.daily.v1";
 const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const cardSlug = k => k.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// Golden Dawn attributions for the Major Arcana: [astrology, element]
+const MAJ_ASTRO = [["Air and Uranus","Air"],["Mercury","Air"],["the Moon","Water"],["Venus","Earth"],["Aries","Fire"],["Taurus","Earth"],["Gemini","Air"],["Cancer","Water"],["Leo","Fire"],["Virgo","Earth"],["Jupiter","Fire"],["Libra","Air"],["Water and Neptune","Water"],["Scorpio","Water"],["Sagittarius","Fire"],["Capricorn","Earth"],["Mars","Fire"],["Aquarius","Air"],["Pisces","Water"],["the Sun","Fire"],["Fire and Pluto","Fire"],["Saturn","Earth"]];
+function cardAstro(k) {
+  if (k.arcana === "major") { const [a, el] = MAJ_ASTRO[k.num]; return { label: a, sign: SIGN.find(z => z.name === a) || null, element: el }; }
+  const el = SUITS[k.suit].element;
+  if (k.rank >= 2 && k.rank <= 10) {
+    const mode = k.rank <= 4 ? "Cardinal" : k.rank <= 7 ? "Fixed" : "Mutable", z = SIGN.find(x => x.element === el && x.mode === mode), d = (k.rank - 2) % 3;
+    return { label: `the ${["first", "second", "third"][d]} ten days of ${z.name}`, sign: z, element: el };
+  }
+  return { label: k.rank === 1 ? `the pure root of ${el}` : `the element of ${el}`, sign: null, element: el };
+}
+const EL_PAIR = (a, b) => a === b ? "same" : ((a === "Fire" && b === "Air") || (a === "Air" && b === "Fire") || (a === "Earth" && b === "Water") || (a === "Water" && b === "Earth")) ? "kin" : "cross";
+const RULER_MEAN = { "the Sun": "a day for being seen and doing what makes you feel most like yourself", "the Moon": "a day for feelings, home and listening to your gut", "Mars": "a day for courage, effort and saying what you want", "Mercury": "a day for conversations, messages and clever ideas", "Jupiter": "a day for growth, luck and thinking bigger", "Venus": "a day for love, beauty and treating yourself kindly", "Saturn": "a day for finishing, structure and the long game" };
+const DAYPART = { dawn: ["at first light", "Cards drawn at the start of the day set its intention. Let this one be the note you start on."], morning: ["in the morning", "Cards drawn as the day opens set its intention. Let this one be the note you start on."], afternoon: ["in the afternoon", "Cards drawn in the middle of the day speak to what you are already in the thick of."], dusk: ["as the sun went down", "Cards drawn at dusk reflect on the day that is closing. Look back at today through this card."], night: ["after dark", "Cards drawn at night speak to what is moving under the surface, and what you take into tomorrow."] };
+const EL_DO = { Fire: "Start the thing you have been circling. Five minutes counts.", Water: "Reach out to one person and say the honest, warm thing.", Air: "Write it down. Get the loop out of your head and onto paper.", Earth: "Do one practical thing for your body, your money or your home." };
+const ASKS = ["Where in your life is {kw} asking for more room today?", "What would change if you trusted {kw} a little more this week?", "Who or what comes to mind when you think of {kw}? Start there.", "What is one small way to practice {kw} before the day is out?"];
+const ASKS_RV = ["Where might {kw} be quietly running the show right now?", "What would it take to loosen the grip of {kw}?", "When did {kw} last show up for you, and what set it off?", "What is {kw} trying to protect you from?"];
+function myPlace() {
+  const p = cosmicProfile();
+  if (p && p.place && p.place.label) return { name: p.place.label.split(",")[0], lat: p.place.lat, lon: p.place.lon };
+  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; return { name: tz.split("/").pop().replace(/_/g, " "), lat: null, lon: null }; } catch (e) { return { name: "", lat: null, lon: null }; }
+}
+function sunPart(d, pl) {
+  if (pl.lat != null && typeof Astronomy !== "undefined") {
+    try {
+      const obs = new Astronomy.Observer(pl.lat, pl.lon, 0), alt = t => { const tt = Astronomy.MakeTime(t), eq = Astronomy.Equator("Sun", tt, obs, true, true); return Astronomy.Horizon(tt, obs, eq.ra, eq.dec, "normal").altitude; };
+      const a = alt(d), rising = alt(new Date(d.getTime() + 6e5)) > a;
+      return a < -6 ? "night" : a < 8 ? (rising ? "dawn" : "dusk") : rising ? "morning" : "afternoon";
+    } catch (e) {}
+  }
+  const h = d.getHours();
+  return h < 5 || h >= 21 ? "night" : h < 8 ? "dawn" : h < 12 ? "morning" : h < 18 ? "afternoon" : "dusk";
+}
+function dailyWhy(now, tapped) {
+  const pl = myPlace(); let moonSign = null;
+  try { moonSign = SIGN[skyToday(now).sky[1].sign].name; } catch (e) {}
+  return { place: pl.name, part: sunPart(tapped || now, pl), moon: moonInfo(now).name, moonSign, sun: savedBday ? sunSign(new Date(savedBday + "T12:00")) : (cosmicProfile() ? sunSign(new Date(cosmicProfile().date + "T12:00")) : null), ruler: RULERS[now.getDay()], tap: tapped ? tapped.getTime() : null };
+}
+function dailyDeep(k, rev, why, open) {
+  const a = cardAstro(k), moonZ = why.moonSign ? SIGN.find(z => z.name === why.moonSign) : null, kws = (rev ? k.rv : k.up).split(" · ");
+  const seed = (k.id * 7 + (why.tap || 0) / 1000) | 0, pick = arr => arr[Math.abs(seed) % arr.length];
+  const ingredients = [`<li><b>The date</b> ${esc(new Date().toLocaleDateString([], { month: "long", day: "numeric" }))}</li>`,
+    why.place ? `<li><b>Your place</b> ${esc(why.place)}, ${DAYPART[why.part][0]}</li>` : "",
+    `<li><b>The Moon</b> ${esc(moonName(why.moon))}${why.moonSign ? " in " + esc(why.moonSign) : ""}</li>`,
+    why.sun ? `<li><b>Your Sun</b> ${esc(why.sun)}</li>` : "",
+    `<li><b>Today's planet</b> ${esc(why.ruler.replace(/^the /, ""))}</li>`,
+    why.tap ? `<li><b>Your touch</b> the exact moment you tapped, ${esc(timeOf(new Date(why.tap)))}</li>` : ""].join("");
+  let sky = `Tradition links ${esc(k.name)} to ${esc(a.label)}, a${a.element === "Air" || a.element === "Earth" ? "n" : ""} ${a.element.toLowerCase()} card.`;
+  if (moonZ) {
+    const rel = EL_PAIR(a.element, moonZ.element);
+    sky += a.sign && a.sign.name === moonZ.name ? ` And the Moon is in ${esc(moonZ.name)} right now, so this card is speaking with today's sky, not just about it.`
+      : rel === "same" ? ` Today's Moon in ${esc(moonZ.name)} is ${moonZ.element.toLowerCase()} too, which turns the volume up on this card's message.`
+      : rel === "kin" ? ` Today's Moon in ${esc(moonZ.name)} (${moonZ.element.toLowerCase()}) feeds this card, so its message should land easily.`
+      : ` Today's Moon in ${esc(moonZ.name)} (${moonZ.element.toLowerCase()}) pulls the other way, so expect to work a little to bring this card's energy in.`;
+  }
+  if (a.sign && why.sun && a.sign.name === why.sun) sky += ` It also belongs to your own Sun sign, ${esc(why.sun)}. Pay extra attention.`;
+  let mine = "";
+  try { const pr = cosmicProfile(); if (pr) { const ch = computeChart(pr), hit = [...ch.placements.map(pl => [pl.label, decanCard(pl.lon)]), ...(ch.asc != null ? [["Rising sign", decanCard(ch.asc)]] : [])].find(x => x[1].id === k.id); if (hit) mine = ` This card is also in your cosmic deck, the cards from your birth chart (it's your ${esc(hit[0])} card). When a birth card shows up as the card of the day, it's a strong nudge.`; } } catch (e) {}
+  sky += mine;
+  const q = pick(rev ? ASKS_RV : ASKS).replace("{kw}", `<em>${esc(kws[0])}</em>`);
+  const slug = cardSlug(k);
+  return `<div class="daily-deep${open ? " open" : ""}" id="dailyDeep">
+<button class="deep-toggle" type="button" id="deepToggle" aria-expanded="${open}" aria-controls="deepBody"><span><b>Dig deeper</b><small>Why ${esc(k.name)} found you today, what the sky adds, and a question to carry</small></span><span class="chev" aria-hidden="true">›</span></button>
+<div class="deep-body" id="deepBody"${open ? "" : " hidden"}>
+<h4>What drew this card</h4><p class="deep-note">Your card isn't random noise. It was shuffled from these ingredients, so no one else gets quite the same draw.</p><ul class="why">${ingredients}</ul>
+<h4>The message for you</h4><p>${esc(DAYPART[why.part][1])} ${esc(rev ? k.rvM : k.upM)} It is ${esc(weekday(new Date()))}, ${esc(why.ruler)}'s day: ${esc(RULER_MEAN[why.ruler])}.</p>
+<h4>What the sky adds</h4><p>${sky}</p>
+<h4>A question to carry</h4><p class="ask-q">${q}</p>
+<h4>One thing to do today</h4><p>${esc(EL_DO[a.element])}</p>
+<div class="row left"><a class="btn ghost" href="cards/${slug}/">Read the full ${esc(k.name)} page</a><button class="btn primary" type="button" id="deepAsk">Ask the cards about it</button></div>
+</div></div>`;
+}
 function renderDaily() {
   const now = new Date(), today = dayKey(now), y = new Date(now); y.setDate(y.getDate() - 1);
   const st = store.get(DKEY, {}), drawn = st.date === today, m = moonInfo(now);
   const alive = st.date === today || st.date === dayKey(y), streak = alive ? (st.streak || 0) : 0;
-  const k = drawn ? DECK[st.id] : null;
+  const k = drawn ? DECK[st.id] : null, open = $("#dailyDeep") ? $("#dailyDeep").classList.contains("open") : false;
   $("#daily").innerHTML = `<div class="daily-card"><button class="tcard dcard${drawn ? " flipped" : ""}${drawn && st.rev ? " rev" : ""}" type="button" id="dailyCard" aria-label="${drawn ? esc(k.name + (st.rev ? ", reversed" : "") + ". Tap to see it big") : "Draw today's card"}"><span class="inner"><span class="back"></span><span class="face">${drawn ? ART.face(k) : ""}</span></span></button></div>
 <div class="daily-text"><p class="eyebrow">Card of the day · ${esc(now.toLocaleDateString([], { month: "long", day: "numeric" }))}</p>
 ${drawn ? `<h3>${esc(k.name)}${st.rev ? ' <span class="chip">Reversed</span>' : ""}</h3><p class="kw">${st.rev ? k.rv : k.up}</p><p>${esc(st.rev ? k.rvM : k.upM)}</p>`
-  : `<h3>Today's card is waiting</h3><p>Tap the card to draw it. You get one each day, and it stays the same until tomorrow.</p>`}
-<p class="daily-meta"><span>${moonName(m.name)}</span>${streak ? `<span class="streak">${streak}-day streak</span>` : ""}</p></div>`;
+  : `<h3>Today's card is waiting</h3><p>Tap the card to draw it. It's shuffled from today's sky, where you are and the moment you touch it, and it stays yours until tomorrow.</p>`}
+<p class="daily-meta"><span>${moonName(m.name)}</span>${streak ? `<span class="streak">${streak}-day streak</span>` : ""}</p></div>
+${drawn ? dailyDeep(k, st.rev, st.why || dailyWhy(now, null), open) : ""}`;
 }
 async function drawDaily() {
   const now = new Date(), today = dayKey(now), y = new Date(now); y.setDate(y.getDate() - 1);
   const st = store.get(DKEY, {});
   if (st.date === today) { openViewer([{ id: st.id, rev: st.rev, pos: { t: "Card of the day", d: now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }) } }], 0); return; }
+  const why = dailyWhy(now, now);
   const r = new Uint32Array(2); crypto.getRandomValues(r);
-  const seed = await sha256(cat(enc.encode(JSON.stringify({ today, bday: savedBday, t: performance.now(), m: moonInfo(now).frac })), new Uint8Array(r.buffer)));
+  const seed = await sha256(cat(enc.encode(JSON.stringify({ today, why, bday: savedBday, t: performance.now(), m: moonInfo(now).frac })), new Uint8Array(r.buffer)));
   const id = ((seed[0] << 8) | seed[1]) % 78, rev = $("#rev").checked && seed[2] % 10 < 4;
   const streak = st.date === dayKey(y) ? (st.streak || 0) + 1 : 1;
-  store.set(DKEY, { date: today, id, rev, streak });
+  store.set(DKEY, { date: today, id, rev, streak, why });
   const b = $("#dailyCard"); b.querySelector(".face").innerHTML = ART.face(DECK[id]); if (rev) b.classList.add("rev");
   Sound.flip(); Haptic.buzz(18);
   requestAnimationFrame(() => b.classList.add("flipped"));
   setTimeout(() => { renderDaily(); if (streak > 1) { Sound.chime(true); toast(`${streak} days in a row`); } }, reduceMotion ? 0 : 900);
 }
+$("#daily").addEventListener("click", e => {
+  if (e.target.closest("#deepToggle")) {
+    const box = $("#dailyDeep"), open = !box.classList.contains("open");
+    box.classList.toggle("open", open); $("#deepBody").hidden = !open; $("#deepToggle").setAttribute("aria-expanded", open);
+    if (open) { Sound.tap?.(); setTimeout(() => box.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" }), 60); }
+    return;
+  }
+  if (e.target.closest("#deepAsk")) { const st = store.get(DKEY, {}); go("ask"); $("#q").value = `What is ${DECK[st.id].name} trying to tell me today?`; $("#q").focus(); return; }
+});
 $("#daily").addEventListener("click", e => { if (e.target.closest("#dailyCard")) drawDaily(); });
 
 /* ---------- personal year card ---------- */
@@ -1218,7 +1335,7 @@ $("#cityList").innerHTML = CITIES.map(c => `<option value="${esc(c.label)}"></op
 try { let zones = []; try { zones = Intl.supportedValuesOf("timeZone"); } catch (e) { /* older browsers */ } zones = [...new Set(zones.concat(CITIES.map(c => c.tz)))].sort(); $("#cTz").innerHTML = zones.map(z => `<option value="${esc(z)}">${esc(z.replace(/_/g, " "))}</option>`).join(""); } catch (e) { /* ignore */ }
 try { $("#cTz").value = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { /* ignore */ }
 $("#cManualBtn").addEventListener("click", () => { $("#cManual").hidden = false; $("#cLat").focus(); });
-$("#cNoTime").addEventListener("change", e => { $("#cTime").disabled = e.target.checked; });
+$("#cNoTime").addEventListener("change", e => { cTimePick.disable(e.target.checked); });
 function findCity(text) {
   const q = text.trim().toLowerCase(); if (!q) return null;
   return CITIES.find(c => c.label.toLowerCase() === q) || CITIES.find(c => c.name.toLowerCase() === q) || CITIES.find(c => c.label.toLowerCase().startsWith(q)) || null;
@@ -1229,10 +1346,10 @@ function enterCosmic() {
     $("#cosmicForm").hidden = false; $("#cosmicResult").hidden = true; $("#cosmicIntro").hidden = false; $("#v-cosmic > .hero").hidden = false;
     $("#cCancel").hidden = !p;
     if (p) {
-      $("#cName").value = p.name || ""; $("#cDate").value = p.date; $("#cTime").value = p.time || ""; $("#cNoTime").checked = !!p.unknownTime; $("#cTime").disabled = !!p.unknownTime;
+      $("#cName").value = p.name || ""; cDatePick.set(p.date); cTimePick.set(p.time || ""); $("#cNoTime").checked = !!p.unknownTime; cTimePick.disable(!!p.unknownTime);
       if (p.place.manual) { $("#cManual").hidden = false; $("#cPlace").value = ""; $("#cLat").value = p.place.lat; $("#cLon").value = p.place.lon; $("#cTz").value = p.place.tz; }
       else $("#cPlace").value = p.place.label;
-    } else if (savedBday) $("#cDate").value = savedBday;
+    } else if (savedBday) cDatePick.set(savedBday);
     return;
   }
   $("#cosmicForm").hidden = true; $("#cosmicIntro").hidden = true; $("#cosmicResult").hidden = false; $("#v-cosmic > .hero").hidden = true;
@@ -1242,7 +1359,8 @@ $("#cCancel").addEventListener("click", () => { cosmicEditing = false; enterCosm
 $("#cosmicForm").addEventListener("submit", e => {
   e.preventDefault();
   const err = m => { $("#cErr").textContent = m; };
-  const date = $("#cDate").value, unknownTime = $("#cNoTime").checked, time = $("#cTime").value;
+  const date = cDatePick.get(), unknownTime = $("#cNoTime").checked, time = cTimePick.get();
+  if (!$("#cName").value.trim()) { $("#cName").focus(); return err("Add your name."); }
   if (!date) return err("Add your birth date.");
   if (new Date(date) > new Date()) return err("That birth date is in the future. Check the year.");
   if (+date.slice(0, 4) < 1900) return err("Charts here work for birth dates from 1900 onward.");
@@ -1307,8 +1425,12 @@ function renderCosmic(p) {
   const topEl = els.slice().sort((a, b) => (ch.elements[b] || 0) - (ch.elements[a] || 0))[0];
   const EL_LINE = { Fire: "Fire leads your chart: you run on passion, courage and momentum.", Earth: "Earth leads your chart: you're grounded, practical and steady.", Air: "Air leads your chart: you live in ideas, words and connection.", Water: "Water leads your chart: you feel deeply and trust your intuition." };
   COSMIC_DECK = [];
-  if (ch.asc != null) COSMIC_DECK.push({ id: decanCard(ch.asc).id, pos: { t: `Rising in ${SIGN[ch.ascSign].name}`, d: `${fmtDeg(ch.asc % 30)}, how you meet the world` } });
-  P.forEach(pl => COSMIC_DECK.push({ id: decanCard(pl.lon).id, pos: { t: `${pl.label} in ${SIGN[pl.sign].name}`, d: `${fmtDeg(pl.deg)}${pl.retro ? ", retrograde" : ""}: ${pl.rules}` } }));
+  if (ch.asc != null) COSMIC_DECK.push({ key: "ASC", id: decanCard(ch.asc).id, pos: { t: `Rising in ${SIGN[ch.ascSign].name}`, d: `${fmtDeg(ch.asc % 30)}, how you meet the world` } });
+  P.forEach(pl => COSMIC_DECK.push({ key: pl.key, id: decanCard(pl.lon).id, pos: { t: `${pl.label} in ${SIGN[pl.sign].name}`, d: `${fmtDeg(pl.deg)}${pl.retro ? ", retrograde" : ""}: ${pl.rules}` } }));
+  // which of your lifelong cards today's sky is touching
+  const lit = {}; try { dailyHoroscope(p, new Date()).transits.slice(0, 3).forEach(t => { if (!lit[t.nkey]) lit[t.nkey] = `${t.tlabel} ${t.verb} it today`; }); } catch (e) {}
+  COSMIC_DECK.forEach(c => { if (lit[c.key]) { c.today = lit[c.key]; c.pos = { ...c.pos, d: c.pos.d + ` · Active today: ${lit[c.key]}.` }; } });
+  const litN = COSMIC_DECK.filter(c => c.today).length;
   $("#cosmicResult").innerHTML = `
 <div class="cosmic-head"><p class="eyebrow">${esc(born)}${p.unknownTime ? "" : " · " + esc(p.time)} · ${esc(p.place.label)}</p><h2>${who} cosmic profile</h2></div>
 <div class="bigthree">${big.map(b => `<article class="panel big"><p class="big-k">${b.glyph} ${b.k}</p><h3>${b.sign.glyph} ${b.sign.name}</h3><p>${esc(b.line)}</p><p class="hint">${b.sign.element} · ${b.sign.mode} · ruled by ${b.sign.ruler} · tarot: <button type="button" class="link" data-card="${b.card.id}">${b.card.name}</button></p></article>`).join("")}</div>
@@ -1321,8 +1443,12 @@ ${p.unknownTime ? `<p class="hint center-t">Add your birth time to see your risi
 ${ch.asc != null ? `<div class="prow" role="row"><span role="cell" class="pg">↑</span><span role="cell"><b>Rising</b></span><span role="cell">${SIGN[ch.ascSign].glyph} ${SIGN[ch.ascSign].name} ${fmtDeg(ch.asc % 30)}</span><span role="cell" class="ph">1st house</span></div>` : ""}
 ${P.map(pl => `<div class="prow" role="row"><span role="cell" class="pg">${pl.glyph}</span><span role="cell"><b>${pl.label}</b>${pl.retro ? ' <abbr title="retrograde">℞</abbr>' : ""}</span><span role="cell">${SIGN[pl.sign].glyph} ${SIGN[pl.sign].name} ${fmtDeg(pl.deg)}</span><span role="cell" class="ph">${pl.house != null ? ORDINAL[pl.house] + " house" : ""}</span><span role="cell" class="pmean">${esc(pl.label)} shapes ${pl.rules}. In ${SIGN[pl.sign].name}, that looks ${SIGN[pl.sign].mask}${pl.house != null ? `, focused on ${HOUSES[pl.house]}` : ""}.</span></div>`).join("")}
 </div><p class="hint">Houses use the whole-sign system, counted from your rising sign.</p></section>
-<section class="panel"><h2>Your cosmic deck</h2><p>Every placement in your chart lines up with a tarot card, using the classic Golden Dawn pairing of each 10° slice of the zodiac with a numbered card. Tap a card to read it.</p>
-<ul class="cdeck">${COSMIC_DECK.map((c, i) => `<li><button type="button" class="cdcard" data-i="${i}"><span class="libface" data-id="${c.id}"></span><span class="libname">${esc(c.pos.t)}</span><span class="libkw">${esc(DECK[c.id].name)}</span></button></li>`).join("")}</ul></section>
+<section class="panel"><div class="cdeck-head"><h2>Your cosmic deck</h2><span class="chip life">Yours for life</span></div>
+<p>These are the cards written into your birth chart. Each planet sat in a 10° slice of the zodiac when you were born, and the classic Golden Dawn tradition pairs every slice with a tarot card. Because they come from the moment you were born, these cards never change. Think of them as the deck you were born holding.</p>
+<div class="deck-kinds"><p><b>Cosmic deck</b><span>Your birth cards. The same every day, for life.</span></p><p><b>Card of the day</b><span>New every day, drawn from today's sky, where you are and your touch.</span></p><p><b>Readings</b><span>Shuffled fresh each time you ask a question.</span></p></div>
+${litN ? `<p class="lit-note"><span class="dot" aria-hidden="true"></span>So it isn't today's deck, but today's sky is touching ${litN === 1 ? "one of these cards" : litN + " of these cards"}. ${litN === 1 ? "It glows" : "They glow"} below. Those are the parts of you that are most switched on today.</p>` : `<p class="lit-note">So it isn't today's deck. Today's sky is quiet around your birth cards. Check back tomorrow, or <button type="button" class="link" data-go="home">see today's card</button>.</p>`}
+<ul class="cdeck">${COSMIC_DECK.map((c, i) => `<li><button type="button" class="cdcard${c.today ? " lit" : ""}" data-i="${i}"${c.today ? ` aria-label="${esc(c.pos.t + ", " + DECK[c.id].name + ". Active today: " + c.today)}"` : ""}><span class="libface" data-id="${c.id}"></span>${c.today ? `<span class="todaytag">Today</span>` : ""}<span class="libname">${esc(c.pos.t)}</span><span class="libkw">${esc(DECK[c.id].name)}</span></button></li>`).join("")}</ul>
+<div class="row left"><button class="btn ghost small" type="button" data-go="home">See today's card of the day</button></div></section>
 <div class="row"><button class="btn ghost" type="button" id="cEdit">Edit birth details</button><button class="btn ghost" type="button" id="cDelete">Delete profile</button><button class="btn primary" type="button" data-go="ask">Ask the cards</button></div>
 <p class="hint center-t">Your birth details and chart stay on this device. Nothing is sent anywhere.</p>`;
   $$("#cosmicResult .libface").forEach(el => { if (libObs) libObs.observe(el); else el.innerHTML = ART.face(DECK[+el.dataset.id]); });

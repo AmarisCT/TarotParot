@@ -111,8 +111,8 @@
           </div>
         </div>
         <div class="bday-edit" id="bdayEditBox" hidden>
-          <label for="bday">Your birthday</label>
-          <input type="date" id="bday" max="2100-12-31">
+          <span class="flabel" id="bdaySL">Your birthday</span><div class="dsel" role="group" aria-labelledby="bdaySL"><label class="sr" for="bdaySM">Month</label><select id="bdaySM"></select><label class="sr" for="bdaySD">Day</label><select id="bdaySD"></select><label class="sr" for="bdaySY">Year</label><select id="bdaySY"></select></div>
+          <input type="hidden" id="bday">
           <p class="err" id="bdayErr" role="alert"></p>
           <div class="row left">
             <button class="btn primary small" type="button" id="bdaySave">Save birthday</button>
@@ -150,9 +150,9 @@
       <p class="instr" id="cosmicIntro">Your birth chart, worked out from the exact moment and place you were born, with a tarot card for every planet.</p>
     </div>
     <form class="panel cosmic-form" id="cosmicForm" autocomplete="off" hidden>
-      <div class="field"><label for="cName">Your name (optional)</label><input type="text" id="cName" maxlength="40" placeholder="So your profile can greet you"></div>
-      <div class="field"><label for="cDate">Birth date</label><input type="date" id="cDate" required max="2100-12-31"></div>
-      <div class="field"><label for="cTime">Birth time</label><input type="time" id="cTime">
+      <div class="field"><label for="cName">Your name</label><input type="text" id="cName" maxlength="40" required autocomplete="given-name" placeholder="What should the birdie call you?"></div>
+      <div class="field"><span class="flabel" id="cDateSL">Birth date</span><div class="dsel" role="group" aria-labelledby="cDateSL"><label class="sr" for="cDateSM">Month</label><select id="cDateSM"></select><label class="sr" for="cDateSD">Day</label><select id="cDateSD"></select><label class="sr" for="cDateSY">Year</label><select id="cDateSY"></select></div><input type="hidden" id="cDate"></div>
+      <div class="field"><span class="flabel" id="cTimeL">Birth time</span><div class="tsel" role="group" aria-labelledby="cTimeL"><label class="sr" for="cTimeH">Hour</label><select id="cTimeH"></select><span class="colon" aria-hidden="true">:</span><label class="sr" for="cTimeMi">Minute</label><select id="cTimeMi"></select><label class="sr" for="cTimeAP">AM or PM</label><select id="cTimeAP"><option value="AM">AM</option><option value="PM">PM</option></select></div><input type="hidden" id="cTime">
         <label class="check" for="cNoTime"><input type="checkbox" id="cNoTime"> I don't know my birth time</label>
         <p class="hint">The time sets your rising sign and houses. Check a birth certificate if you can. Without it, you'll still get your sun, moon and planets.</p></div>
       <div class="field"><label for="cPlace">Birth city</label><input type="text" id="cPlace" list="cityList" placeholder="Start typing, like Tacoma or Delhi"><datalist id="cityList"></datalist>
