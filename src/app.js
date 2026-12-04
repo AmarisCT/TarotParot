@@ -268,7 +268,7 @@ function syncSoundBtn() {
 
 let current = "home";
 function setTab(name) {
-  const TAB = { home: "home", cosmic: "chart", friends: "friends" }[name] || "tarot";
+  const TAB = { home: "home", cosmic: "chart", place: "chart", friends: "friends" }[name] || "tarot";
   $$("#tabbar button").forEach(b => { const on = b.dataset.tab === TAB; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
 function go(name) {
@@ -1301,6 +1301,32 @@ applyStill();
 function setSound(v) { Sound.set(v); syncSoundBtn(); if (v) Sound.chirp(); toast(v ? "Sound on" : "Sound off"); }
 
 
+/* ---------- one placement, explored ---------- */
+let placeKey = null, placeFromChart = false;
+function openPlacement(key, fromHash) {
+  const p = cosmicProfile(); if (!p) return;
+  const html = placementHTML(p, key); if (!html) return;
+  placeFromChart = current === "cosmic" || current === "place";
+  placeKey = key; $("#placeBody").innerHTML = html;
+  $$("#placeBody .libface").forEach(el => { el.innerHTML = ART.face(DECK[+el.dataset.id]); });
+  if (!fromHash && location.hash !== "#placement-" + key.toLowerCase()) history.pushState(null, "", "#placement-" + key.toLowerCase());
+  go("place"); Sound.tap?.();
+}
+function closePlacement() { if (location.hash.startsWith("#placement-")) history.replaceState(null, "", location.pathname + location.search); go("cosmic"); }
+$("#placeBody").addEventListener("click", e => {
+  const pl = e.target.closest("[data-place]"); if (pl) { e.preventDefault(); openPlacement(pl.dataset.place); return; }
+  if (e.target.closest("[data-back]")) { e.preventDefault(); closePlacement(); return; }
+  const k = e.target.closest("[data-card]"); if (k) { openViewer([{ id: +k.dataset.card, both: true }], 0); return; }
+  if (e.target.closest("#plcAddTime")) { cosmicEditing = true; closePlacement(); enterCosmic(); setTimeout(() => { $("#cTimeH").scrollIntoView({ block: "center" }); $("#cTimeH").focus(); }, 250); return; }
+  if (e.target.closest("#plcAsk")) { const pt = placeKey === "ASC" ? "rising sign" : placeKey; go("ask"); $("#q").value = `What is my ${pt} asking of me right now?`; $("#q").focus(); }
+});
+function placeFromHash() {
+  const m = location.hash.match(/^#placement-([a-z]+)$/);
+  if (m) { const key = m[1] === "asc" ? "ASC" : m[1][0].toUpperCase() + m[1].slice(1); if (cosmicProfile()) openPlacement(key, true); }
+  else if (current === "place") go("cosmic");
+}
+window.addEventListener("popstate", placeFromHash);
+
 /* ---------- Today: your daily horoscope ---------- */
 function renderToday() {
   const now = new Date(), p = cosmicProfile(), el = $("#horoscope");
@@ -1433,15 +1459,15 @@ function renderCosmic(p) {
   const litN = COSMIC_DECK.filter(c => c.today).length;
   $("#cosmicResult").innerHTML = `
 <div class="cosmic-head"><p class="eyebrow">${esc(born)}${p.unknownTime ? "" : " · " + esc(p.time)} · ${esc(p.place.label)}</p><h2>${who} cosmic profile</h2></div>
-<div class="bigthree">${big.map(b => `<article class="panel big"><p class="big-k">${b.glyph} ${b.k}</p><h3>${b.sign.glyph} ${b.sign.name}</h3><p>${esc(b.line)}</p><p class="hint">${b.sign.element} · ${b.sign.mode} · ruled by ${b.sign.ruler} · tarot: <button type="button" class="link" data-card="${b.card.id}">${b.card.name}</button></p></article>`).join("")}</div>
+<div class="bigthree">${big.map(b => `<article class="panel big"><p class="big-k">${b.glyph} ${b.k}</p><h3>${b.sign.glyph} ${b.sign.name}</h3><p>${esc(b.line)}</p><p><a class="plc-link" href="#placement-${b.k === "Rising" ? "asc" : b.k.toLowerCase()}" data-place="${b.k === "Rising" ? "ASC" : b.k}">Explore your ${b.k === "Rising" ? "rising sign" : b.k} ›</a></p><p class="hint">${b.sign.element} · ${b.sign.mode} · ruled by ${b.sign.ruler} · tarot: <button type="button" class="link" data-card="${b.card.id}">${b.card.name}</button></p></article>`).join("")}</div>
 ${p.unknownTime ? `<p class="hint center-t">Add your birth time to see your rising sign and houses.</p>` : ""}
 <section class="panel wheel-panel"><div class="wheel-wrap">${chartWheel(ch)}</div>
 <div class="balance"><p class="vlabel">Your elements</p>${els.map(e => `<div class="bar"><span>${e}</span><i style="--w:${((ch.elements[e] || 0) / 7 * 100).toFixed(0)}%"></i><b>${ch.elements[e] || 0}</b></div>`).join("")}
 <p class="vlabel">Your modes</p>${modes.map(m => `<div class="bar"><span>${m}</span><i style="--w:${((ch.modes[m] || 0) / 7 * 100).toFixed(0)}%"></i><b>${ch.modes[m] || 0}</b></div>`).join("")}
 <p class="hint">${EL_LINE[topEl]} Counted from the Sun through Saturn.</p></div></section>
-<section class="panel"><h2>Your placements</h2><div class="ptable" role="table" aria-label="Planet placements">
-${ch.asc != null ? `<div class="prow" role="row"><span role="cell" class="pg">↑</span><span role="cell"><b>Rising</b></span><span role="cell">${SIGN[ch.ascSign].glyph} ${SIGN[ch.ascSign].name} ${fmtDeg(ch.asc % 30)}</span><span role="cell" class="ph">1st house</span></div>` : ""}
-${P.map(pl => `<div class="prow" role="row"><span role="cell" class="pg">${pl.glyph}</span><span role="cell"><b>${pl.label}</b>${pl.retro ? ' <abbr title="retrograde">℞</abbr>' : ""}</span><span role="cell">${SIGN[pl.sign].glyph} ${SIGN[pl.sign].name} ${fmtDeg(pl.deg)}</span><span role="cell" class="ph">${pl.house != null ? ORDINAL[pl.house] + " house" : ""}</span><span role="cell" class="pmean">${esc(pl.label)} shapes ${pl.rules}. In ${SIGN[pl.sign].name}, that looks ${SIGN[pl.sign].mask}${pl.house != null ? `, focused on ${HOUSES[pl.house]}` : ""}.</span></div>`).join("")}
+<section class="panel"><h2>Your placements</h2><p class="hint">Tap any placement to explore what it means for you.</p><div class="ptable" role="table" aria-label="Planet placements">
+${ch.asc != null ? `<a class="prow plink" role="row" href="#placement-asc" data-place="ASC"><span role="cell" class="pg">↑</span><span role="cell"><b>Rising</b></span><span role="cell">${SIGN[ch.ascSign].glyph} ${SIGN[ch.ascSign].name} ${fmtDeg(ch.asc % 30)}</span><span role="cell" class="ph">1st house</span><span role="cell" class="pmean">You meet the world ${SIGN_STYLE[SIGN[ch.ascSign].name]}.<span class="pmore">Explore ›</span></span></a>` : ""}
+${P.map(pl => `<a class="prow plink" role="row" href="#placement-${pl.key.toLowerCase()}" data-place="${pl.key}"><span role="cell" class="pg">${pl.glyph}</span><span role="cell"><b>${pl.label}</b>${pl.retro ? ' <abbr title="retrograde">℞</abbr>' : ""}</span><span role="cell">${SIGN[pl.sign].glyph} ${SIGN[pl.sign].name} ${fmtDeg(pl.deg)}</span><span role="cell" class="ph">${pl.house != null ? ORDINAL[pl.house] + " house" : ""}</span><span role="cell" class="pmean">${esc(pl.label)} shapes ${pl.rules}. In ${SIGN[pl.sign].name}, that looks ${SIGN[pl.sign].mask}${pl.house != null ? `, focused on ${HOUSES[pl.house]}` : ""}.<span class="pmore">Explore ›</span></span></a>`).join("")}
 </div><p class="hint">Houses use the whole-sign system, counted from your rising sign.</p></section>
 <section class="panel"><div class="cdeck-head"><h2>Your cosmic deck</h2><span class="chip life">Yours for life</span></div>
 <p>These are the cards written into your birth chart. Each planet sat in a 10° slice of the zodiac when you were born, and the classic Golden Dawn tradition pairs every slice with a tarot card. Because they come from the moment you were born, these cards never change. Think of them as the deck you were born holding.</p>
@@ -1454,6 +1480,7 @@ ${litN ? `<p class="lit-note"><span class="dot" aria-hidden="true"></span>So it 
   $$("#cosmicResult .libface").forEach(el => { if (libObs) libObs.observe(el); else el.innerHTML = ART.face(DECK[+el.dataset.id]); });
 }
 $("#cosmicResult").addEventListener("click", e => {
+  const pl = e.target.closest("[data-place]"); if (pl) { e.preventDefault(); openPlacement(pl.dataset.place); return; }
   const c = e.target.closest(".cdcard"); if (c) { openViewer(COSMIC_DECK, +c.dataset.i); return; }
   const k = e.target.closest("[data-card]"); if (k) { openViewer([{ id: +k.dataset.card, both: true }], 0); return; }
   if (e.target.closest("#cEdit")) { cosmicEditing = true; enterCosmic(); window.scrollTo(0, 0); return; }
@@ -1501,4 +1528,5 @@ $("#installBtn").textContent = COPY.install;
 updateJCount();
 setTab("home");
 enterHome();
+if (location.hash.startsWith("#placement-")) placeFromHash();
 })();

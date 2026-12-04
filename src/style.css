@@ -660,3 +660,42 @@ body.still .daily-deep .deep-toggle { animation: none; }
 .todaytag { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); font-family: var(--sc); font-size: 12px; letter-spacing: .08em; padding: 1px 9px; border-radius: 999px; background: var(--gold); color: #2a1210; z-index: 2; }
 body.still .cdcard.lit .libface { animation: none; }
 @media (prefers-reduced-motion: reduce) { .cdcard.lit .libface { animation: none; } }
+
+/* ---------- placements: links + detail page ---------- */
+a.prow { color: inherit; text-decoration: none; border-radius: 0; margin: 0 -10px; padding: 12px 10px; transition: background .2s; }
+a.prow + a.prow { border-top: 1px solid var(--glass-line); }
+a.prow:hover, a.prow:focus-visible { background: rgba(217, 180, 94, .1); }
+.pmore { display: inline-block; margin-left: 8px; font-family: var(--sc); font-size: 14px; letter-spacing: .05em; color: var(--gold-hi); white-space: nowrap; }
+.plc-link { font-family: var(--sc); letter-spacing: .04em; color: var(--gold-hi); text-decoration: none; border-bottom: 1px solid rgba(246, 224, 160, .4); display: inline-block; padding: 6px 0; }
+.plc-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.plc-back { font-family: var(--sc); font-size: 17px; letter-spacing: .05em; color: var(--gold-hi); text-decoration: none; padding: 10px 2px; }
+.plc-steps { display: flex; gap: 10px; align-items: center; color: #cdb894; }
+.plc-hero { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+.plc-glyphs { display: grid; gap: 2px; place-items: center; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", "DejaVu Sans", sans-serif; color: var(--gold-hi); text-shadow: 0 0 18px rgba(246, 224, 160, .5); }
+.plc-glyphs span:first-child { font-size: 48px; line-height: 1; }
+.plc-glyphs span:last-child { font-size: 30px; line-height: 1; opacity: .85; }
+.plc-hero h2 { margin: 2px 0 6px; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.1; }
+.plc-facts { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.plc-facts span { font-family: var(--sc); font-size: 14px; letter-spacing: .04em; border: 1px solid var(--glass-line); border-radius: 999px; padding: 2px 10px; color: #ecdcb8; }
+.plc-lede { font-family: var(--display); font-size: 21px; line-height: 1.35; color: var(--gold-hi); margin: 0; }
+.plc-sec h3, .plc-today h3 { margin: 0 0 8px; font-family: var(--display); font-weight: 400; font-size: 24px; color: var(--gold-hi); }
+.plc-sec p { line-height: 1.55; margin: 0 0 8px; }
+.plc-today { border-color: var(--gold); box-shadow: 0 0 24px rgba(246, 224, 160, .18); }
+.plc-asp { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.plc-asp li { border: 1px solid var(--glass-line); border-radius: 12px; padding: 10px 12px; background: rgba(30, 10, 15, .18); }
+.plc-asp a { display: flex; justify-content: space-between; gap: 10px; color: var(--gold-hi); text-decoration: none; font-family: var(--sc); letter-spacing: .04em; padding: 4px 0; }
+.plc-asp a b { font-weight: 400; }
+.plc-asp a b::after { content: " ›"; }
+.plc-orb { color: #cdb894; font-size: 14px; }
+.plc-asp p { margin: 4px 0 0; font-size: 16px; color: #ecdcb8; }
+.plc-card { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: start; }
+.plc-card .cdcard { width: 110px; }
+@media (max-width: 420px) {
+  .plc-hero { grid-template-columns: 1fr; gap: 8px; }
+  .plc-glyphs { grid-auto-flow: column; justify-content: start; gap: 12px; }
+  .plc-glyphs span:first-child { font-size: 38px; }
+  .plc-hero h2 { font-size: 30px; }
+  .plc-card { grid-template-columns: 88px 1fr; gap: 12px; }
+  .plc-card .cdcard { width: 88px; }
+  .pmore { display: block; margin: 4px 0 0; }
+}
