@@ -55,11 +55,13 @@ const head = (title, desc, url, extra = "") => `<!DOCTYPE html>
 <meta property="og:type" content="article"><meta property="og:site_name" content="TarotParrot"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}og-image.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600&family=IM+Fell+English&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
-<style>${CSS}</style>${extra}</head><body><main>`;
-const foot = rel => `<footer class="foot"><a href="${rel}">TarotParrot</a> · A little birdie told me. · an <a href="https://amarisct.github.io/Amaris/">amaris ct</a> project</footer></main></body></html>\n`;
+<style>${CSS}</style>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="8f2c6503-a3b6-4358-bc12-5c25381f39a4" data-domains="amarisct.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
+${extra}</head><body><main>`;
+const foot = rel => `<footer class="foot"><a href="${rel}">TarotParrot</a> · A little birdie told me. · an <a href="https://amarisct.github.io/Amaris/">amaris ct</a> project · <a href="${rel}privacy.html">Privacy</a></footer></main></body></html>\n`;
 
 fs.mkdirSync(path.join(OUT, "cards"), { recursive: true });
-const urls = [SITE, SITE + "cards/"];
+const urls = [SITE, SITE + "cards/", SITE + "privacy.html"];
 DECK.forEach((k, i) => {
   const s = slug(k), url = `${SITE}cards/${s}/`, prev = DECK[(i + 77) % 78], next = DECK[(i + 1) % 78];
   const title = `${k.name} Tarot Card Meaning: Upright & Reversed | TarotParrot`;
@@ -81,7 +83,7 @@ DECK.forEach((k, i) => {
 <section class="panel"><h2>Reversed</h2><ul class="chips">${kw(k.rv).map(x => `<li>${esc(x)}</li>`).join("")}</ul><p>${esc(k.rvM)}</p></section>
 </div>
 <section class="panel"><h2>${esc(k.name)} in a reading about…</h2><table><thead><tr><th scope="col"></th><th scope="col">Upright</th><th scope="col">Reversed</th></tr></thead><tbody>${rows}</tbody></table></section>
-<section class="panel"><h2>Draw it for yourself</h2><p>TarotParrot shuffles the deck with your own touch, the way your phone moves and the moment you ask, then answers your question in plain words. It's free, and nothing leaves your device.</p><p><a class="cta" href="../../">Start a reading</a></p></section>
+<section class="panel"><h2>Draw it for yourself</h2><p>TarotParrot shuffles the deck with your own touch, the way your phone moves and the moment you ask, then answers your question in plain words. It's free, and your question never leaves your device unless you choose to send it.</p><p><a class="cta" href="../../">Start a reading</a></p></section>
 <nav class="nav" aria-label="More cards"><a href="../${slug(prev)}/">‹ ${esc(prev.name)}</a><a href="../">All cards</a><a href="../${slug(next)}/">${esc(next.name)} ›</a></nav>
 ` + foot("../../");
   fs.mkdirSync(path.join(OUT, "cards", s), { recursive: true });

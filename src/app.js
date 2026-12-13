@@ -271,7 +271,10 @@ function setTab(name) {
   const TAB = { home: "home", cosmic: "chart", place: "chart", friends: "friends" }[name] || "tarot";
   $$("#tabbar button").forEach(b => { const on = b.dataset.tab === TAB; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
+const countView = what => { try { window.umami && window.umami.track(what); } catch (e) {} };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") countView("left-app"); });
 function go(name) {
+  countView("screen-" + name);
   const prev = current; current = name;
   $$(".view").forEach(v => v.classList.toggle("active", v.id === "v-" + name));
   window.scrollTo(0, 0);
@@ -1476,7 +1479,7 @@ ${litN ? `<p class="lit-note"><span class="dot" aria-hidden="true"></span>So it 
 <ul class="cdeck">${COSMIC_DECK.map((c, i) => `<li><button type="button" class="cdcard${c.today ? " lit" : ""}" data-i="${i}"${c.today ? ` aria-label="${esc(c.pos.t + ", " + DECK[c.id].name + ". Active today: " + c.today)}"` : ""}><span class="libface" data-id="${c.id}"></span>${c.today ? `<span class="todaytag">Today</span>` : ""}<span class="libname">${esc(c.pos.t)}</span><span class="libkw">${esc(DECK[c.id].name)}</span></button></li>`).join("")}</ul>
 <div class="row left"><button class="btn ghost small" type="button" data-go="home">See today's card of the day</button></div></section>
 <div class="row"><button class="btn ghost" type="button" id="cEdit">Edit birth details</button><button class="btn ghost" type="button" id="cDelete">Delete profile</button><button class="btn primary" type="button" data-go="ask">Ask the cards</button></div>
-<p class="hint center-t">Your birth details and chart stay on this device. Nothing is sent anywhere.</p>`;
+<p class="hint center-t">Your birth details and chart stay on this device and are never sent anywhere.</p>`;
   $$("#cosmicResult .libface").forEach(el => { if (libObs) libObs.observe(el); else el.innerHTML = ART.face(DECK[+el.dataset.id]); });
 }
 $("#cosmicResult").addEventListener("click", e => {

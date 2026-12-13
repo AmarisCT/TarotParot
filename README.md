@@ -24,6 +24,7 @@ An [amaris ct](https://amarisct.github.io/Amaris/) project.
 - **Optional AI-written readings** (off until set up): see `ai-worker/README.md`. People always see exactly what will be sent before anything leaves their device.
 - **Share as image:** a story-sized picture of the reading, with the question hidden unless you choose to show it.
 - **Sound and vibration** synthesized live.
+- **Visit counting** with Umami (no cookies): pages, screens, time and approximate location, never questions or birth details. See `privacy.html`.
 - **Link previews** (`og-image.jpg`) and promo loops in `promo/`.
 
 ## Files
