@@ -698,3 +698,5 @@ a.prow:hover, a.prow:focus-visible { background: rgba(217, 180, 94, .1); }
   .plc-card .cdcard { width: 88px; }
   .pmore { display: block; margin: 4px 0 0; }
 }
+
+.about{display:flex;flex-direction:column;gap:10px}.about h2{font-size:24px;margin:0}.about p{margin:0}.about a{color:inherit;text-decoration:underline}

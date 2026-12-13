@@ -64,14 +64,18 @@ fs.mkdirSync(path.join(OUT, "cards"), { recursive: true });
 const urls = [SITE, SITE + "cards/", SITE + "privacy.html"];
 DECK.forEach((k, i) => {
   const s = slug(k), url = `${SITE}cards/${s}/`, prev = DECK[(i + 77) % 78], next = DECK[(i + 1) % 78];
-  const title = `${k.name} Tarot Card Meaning: Upright & Reversed | TarotParrot`;
-  const desc = `${k.name} tarot meaning. Upright: ${kw(k.up).join(", ")}. Reversed: ${kw(k.rv).join(", ")}. What it means for love, work, money and more.`;
+  const base = `${k.name} Tarot Meaning: Upright & Reversed`;
+  const title = base.length <= 50 ? `${base} | TarotParrot` : base;
+  const desc = `${k.name} tarot meaning, upright (${kw(k.up).slice(0, 2).join(", ")}) and reversed (${kw(k.rv).slice(0, 2).join(", ")}), for love, work and money.`;
+  const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["TarotParrot", SITE], ["Tarot card meanings", SITE + "cards/"], [k.name, url]].map(([name, item], n) => ({ "@type": "ListItem", position: n + 1, name, item })) };
+  const kin = DECK.filter(c => c !== k && (k.arcana === "major" ? c.arcana === "major" : c.suit === k.suit));
+  const group = k.arcana === "major" ? "Major Arcana" : SUITS[k.suit].name;
   const ld = { "@context": "https://schema.org", "@type": "Article", headline: `${k.name} tarot card meaning`, description: desc, url, image: `${SITE}og-image.jpg`, publisher: { "@type": "Organization", name: "TarotParrot" }, about: { "@type": "Thing", name: `${k.name} (tarot card)` } };
   const u = kw(k.up), r = kw(k.rv);
   const FOCUS = { love: ["in how you love and connect", "in how you love and connect"], career: ["at work", "at work"], money: ["with money", "with money"], health: ["in your body and energy", "in your body and energy"], self: ["on your path", "on your path"] };
   const rows = ["love", "career", "money", "health", "self"].map((t, n) => { const L = lens(k, t), a = u[n % u.length], b = r[n % r.length];
     return `<tr><th scope="row">${TOPIC_LABEL[t]}</th><td data-label="Upright">${esc(L[0])} ${esc(k.name)} brings ${esc(a)} ${FOCUS[t][0]}.</td><td data-label="Reversed">${esc(L[1])} Reversed, watch for ${esc(b)} ${FOCUS[t][1]}.</td></tr>`; }).join("");
-  const html = head(title, desc, url, `<script type="application/ld+json">${JSON.stringify(ld)}</script>`) + `
+  const html = head(title, desc, url, `<script type="application/ld+json">${JSON.stringify(ld)}</script><script type="application/ld+json">${JSON.stringify(crumbs)}</script>`) + `
 <header class="top"><a class="brand" href="../../">TarotParrot</a><nav class="crumbs" aria-label="Breadcrumb"><a href="../">All 78 cards</a> › ${esc(k.name)}</nav></header>
 <section class="hero"><div class="card">${ART.face(k)}</div><div style="display:flex;flex-direction:column;gap:14px">
 <p class="crumbs" style="margin:0;color:var(--gold-hi)">${k.arcana === "major" ? `Major Arcana · ${ART.ROMAN[k.num]}` : `${SUITS[k.suit].name} · ${SUITS[k.suit].element}`}</p>
@@ -84,6 +88,7 @@ DECK.forEach((k, i) => {
 </div>
 <section class="panel"><h2>${esc(k.name)} in a reading about…</h2><table><thead><tr><th scope="col"></th><th scope="col">Upright</th><th scope="col">Reversed</th></tr></thead><tbody>${rows}</tbody></table></section>
 <section class="panel"><h2>Draw it for yourself</h2><p>TarotParrot shuffles the deck with your own touch, the way your phone moves and the moment you ask, then answers your question in plain words. It's free, and your question never leaves your device unless you choose to send it.</p><p><a class="cta" href="../../">Start a reading</a></p></section>
+<section class="panel"><h2>More from the ${esc(group)}</h2><p>${kin.map(c => `<a href="../${slug(c)}/">${esc(c.name)}</a>`).join(" · ")}</p></section>
 <nav class="nav" aria-label="More cards"><a href="../${slug(prev)}/">‹ ${esc(prev.name)}</a><a href="../">All cards</a><a href="../${slug(next)}/">${esc(next.name)} ›</a></nav>
 ` + foot("../../");
   fs.mkdirSync(path.join(OUT, "cards", s), { recursive: true });
@@ -91,7 +96,7 @@ DECK.forEach((k, i) => {
   urls.push(url);
 });
 const groups = [["Major Arcana", DECK.filter(k => k.arcana === "major")], ...["wands", "cups", "swords", "pentacles"].map(s => [SUITS[s].name, DECK.filter(k => k.suit === s)])];
-fs.writeFileSync(path.join(OUT, "cards", "index.html"), head("Tarot Card Meanings: All 78 Cards | TarotParrot", "Every tarot card's meaning, upright and reversed, with what it means for love, work and money. Original watercolor cards from TarotParrot.", SITE + "cards/") + `
+fs.writeFileSync(path.join(OUT, "cards", "index.html"), head("Tarot Card Meanings: All 78 Cards | TarotParrot", "Every tarot card's meaning, upright and reversed, with what it means for love, work and money. Original watercolor cards from TarotParrot.", SITE + "cards/", `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CollectionPage", name: "Tarot card meanings", url: SITE + "cards/", mainEntity: { "@type": "ItemList", numberOfItems: DECK.length, itemListElement: DECK.map((k, n) => ({ "@type": "ListItem", position: n + 1, name: k.name, url: `${SITE}cards/${slug(k)}/` })) } })}</script>`) + `
 <header class="top"><a class="brand" href="../">TarotParrot</a><p class="crumbs" style="margin:0">A little birdie told me.</p></header>
 <h1>Tarot card meanings</h1><p class="lede">All 78 cards, upright and reversed, with what each means for love, work, money and more. Tap a card to read it in full, or <a href="../">ask TarotParrot a question</a>.</p>
 ${groups.map(([g, ks]) => `<section class="panel"><h2>${g}</h2><ul class="grid">${ks.map(k => `<li><a href="${slug(k)}/"><span class="card">${ART.face(k)}</span>${esc(k.name)}</a></li>`).join("")}</ul></section>`).join("")}
