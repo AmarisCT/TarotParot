@@ -1264,7 +1264,7 @@ async function shareImage(r, withQ) {
   c.fillStyle = "#f3e8cf"; c.font = "38px 'EB Garamond', Georgia, serif";
   for (const line of a.lines) { const room = Math.floor((H - 190 - (y + 40)) / 52); if (room < 2) break; y = wrapText(c, line, W / 2, y + 40, 900, 52, room); }
   c.fillStyle = "#f6e0a0"; c.font = "italic 44px 'IM Fell English', Georgia, serif"; if (H - 200 - y > 90) c.fillText(parrotLine(r).replace(/^A little birdie told me: /, "The birdie says: "), W / 2, Math.min(y + 110, H - 190));
-  c.fillStyle = "#f6e0a0"; c.font = "34px 'IM Fell English SC', Georgia, serif"; c.fillText("amarisct.github.io/TarotParrot", W / 2, H - 90);
+  c.fillStyle = "#f6e0a0"; c.font = "34px 'IM Fell English SC', Georgia, serif"; c.fillText("amarisct.github.io/TarotParot", W / 2, H - 90);
   return new Promise(res => cv.toBlob(res, "image/png"));
 }
 let shareBlob = null, shareURL = "";

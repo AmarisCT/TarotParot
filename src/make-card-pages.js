@@ -2,7 +2,7 @@
 // Run: node src/make-card-pages.js <outputDir>   (outputDir defaults to the folder above src/)
 const fs = require("fs"), path = require("path");
 const SRC = __dirname, OUT = path.resolve(process.argv[2] || path.join(SRC, ".."));
-const SITE = "https://amarisct.github.io/TarotParrot/";
+const SITE = "https://amarisct.github.io/TarotParot/";
 const code = ["deck.js", "question.js", "art.js"].map(f => fs.readFileSync(path.join(SRC, f), "utf8")).join("\n");
 const { DECK, SUITS, RANKS, RANK_THEME, LENS, ART, MAJOR_EL } = new Function(code + "; return { DECK, SUITS, RANKS, RANK_THEME, LENS, ART, MAJOR_EL };")();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

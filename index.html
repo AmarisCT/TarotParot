@@ -6,20 +6,20 @@
 <title>TarotParrot</title>
 <meta name="description" content="TarotParrot: tarot readings shuffled by your touch or mouse, your device's motion and the moment you ask. A little birdie told me.">
 <meta name="theme-color" content="#4a2330">
-<link rel="canonical" href="https://amarisct.github.io/TarotParrot/">
+<link rel="canonical" href="https://amarisct.github.io/TarotParot/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TarotParrot">
 <meta property="og:title" content="TarotParrot · A little birdie told me.">
 <meta property="og:description" content="Tarot shuffled by you. Swirl, shake and ask. Original watercolor cards, read for your question.">
-<meta property="og:url" content="https://amarisct.github.io/TarotParrot/">
-<meta property="og:image" content="https://amarisct.github.io/TarotParrot/og-image.jpg">
+<meta property="og:url" content="https://amarisct.github.io/TarotParot/">
+<meta property="og:image" content="https://amarisct.github.io/TarotParot/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A watercolor parrot perched on a crystal ball beside a gold star, with the words TarotParrot and A little birdie told me.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TarotParrot · A little birdie told me.">
 <meta name="twitter:description" content="Tarot shuffled by you. Swirl, shake and ask. Original watercolor cards, read for your question.">
-<meta name="twitter:image" content="https://amarisct.github.io/TarotParrot/og-image.jpg">
+<meta name="twitter:image" content="https://amarisct.github.io/TarotParot/og-image.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -3965,7 +3965,7 @@ async function shareImage(r, withQ) {
   c.fillStyle = "#f3e8cf"; c.font = "38px 'EB Garamond', Georgia, serif";
   for (const line of a.lines) { const room = Math.floor((H - 190 - (y + 40)) / 52); if (room < 2) break; y = wrapText(c, line, W / 2, y + 40, 900, 52, room); }
   c.fillStyle = "#f6e0a0"; c.font = "italic 44px 'IM Fell English', Georgia, serif"; if (H - 200 - y > 90) c.fillText(parrotLine(r).replace(/^A little birdie told me: /, "The birdie says: "), W / 2, Math.min(y + 110, H - 190));
-  c.fillStyle = "#f6e0a0"; c.font = "34px 'IM Fell English SC', Georgia, serif"; c.fillText("amarisct.github.io/TarotParrot", W / 2, H - 90);
+  c.fillStyle = "#f6e0a0"; c.font = "34px 'IM Fell English SC', Georgia, serif"; c.fillText("amarisct.github.io/TarotParot", W / 2, H - 90);
   return new Promise(res => cv.toBlob(res, "image/png"));
 }
 let shareBlob = null, shareURL = "";
