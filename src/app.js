@@ -25,7 +25,6 @@ const COPY = IS_TOUCH ? {
 };
 
 /* ---------- the sky right now ---------- */
-const SYN = 29.530588853;
 const MOONS = ["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"];
 const MOON_TEXT = [
   "a time for setting intentions and planting seeds",
@@ -38,13 +37,10 @@ const MOON_TEXT = [
   "a time for rest before the next cycle begins"
 ];
 function moonInfo(d) {
-  let age = ((d.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % SYN;
-  if (age < 0) age += SYN;
-  const frac = age / SYN, idx = Math.floor(frac * 8 + .5) % 8;
+  const frac = Astronomy.MoonPhase(d) / 360, idx = Math.floor(frac * 8 + .5) % 8;
   return { name: MOONS[idx], idx, frac, illum: (1 - Math.cos(2 * Math.PI * frac)) / 2 };
 }
-const SIGNS = [["Capricorn",1,1],["Aquarius",1,20],["Pisces",2,19],["Aries",3,21],["Taurus",4,20],["Gemini",5,21],["Cancer",6,21],["Leo",7,23],["Virgo",8,23],["Libra",9,23],["Scorpio",10,23],["Sagittarius",11,22],["Capricorn",12,22]];
-function sunSign(d) { const v = (d.getMonth() + 1) * 100 + d.getDate(); let s = "Capricorn"; for (const [n, m, dd] of SIGNS) if (v >= m * 100 + dd) s = n; return s; }
+const sunSign = d => SIGN[Math.floor(norm(Astronomy.SunPosition(d).elon) / 30)].name;
 const RULERS = ["the Sun","the Moon","Mars","Mercury","Jupiter","Venus","Saturn"];
 const weekday = d => d.toLocaleDateString([], { weekday: "long" });
 const timeOf = d => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -84,6 +80,8 @@ Object.assign(SPREADS, {
   love: { name: "Love Spread", positions: [
     { t: "You", d: "what you bring to this" }, { t: "Them", d: "what they bring, or the love you're seeking" },
     { t: "The Connection", d: "what flows between you" }, { t: "What's in the Way", d: "the block or the lesson" }, { t: "Where It's Going", d: "where this is heading" }] },
+  connection: { name: "Connection Spread", positions: [
+    { t: "You", d: "what you bring" }, { t: "Them", d: "what they bring" }, { t: "Between You", d: "what flows between you" }, { t: "What Helps", d: "what to tend so it grows" }] },
   career: { name: "Career Spread", positions: [
     { t: "Where You Stand", d: "your work life right now" }, { t: "Your Strength", d: "what you have going for you" },
     { t: "The Obstacle", d: "what's holding you back" }, { t: "Your Next Step", d: "what to do next" }] },
@@ -99,13 +97,13 @@ Object.assign(SPREADS, {
     { t: "What to Release", d: "what to let go of" }, { t: "What to Celebrate", d: "what you've achieved" }, { t: "Where to Go Next", d: "the next step forward" }] }
 });
 const SPREAD_INFO = {
-  single: "One card for right now", yesno: "A quick, clear answer", three: "Three cards", love: "Five cards for the heart",
+  single: "One card for right now", yesno: "A quick, clear answer", three: "Three cards", love: "Five cards for the heart", connection: "You and one other person",
   career: "Four cards for your work", decision: "Choosing between two paths", growth: "Pattern, obstacle, action", celtic: "Ten cards, the full story", newmoon: "Shown at the new moon", fullmoon: "Shown at the full moon"
 };
 const LAYOUT = k => ({ single: "single", yesno: "single", three: "three", celtic: "celtic" })[k] || "grid";
 function moonSpreadNow() { const i = moonInfo(new Date()).idx; return [0, 1, 7].includes(i) ? "newmoon" : [3, 4, 5].includes(i) ? "fullmoon" : null; }
 function renderSpreadOpts(selected) {
-  const keys = ["single", "yesno", "three", "love", "career", "decision", "growth", "celtic"];
+  const keys = ["single", "yesno", "three", "love", "connection", "career", "decision", "growth", "celtic"];
   const m = moonSpreadNow(); if (m) keys.splice(1, 0, m);
   if (!keys.includes(selected)) selected = "three";
   $("#spreadOpts").innerHTML = '<legend>Choose a spread</legend>' + keys.map(k => {
@@ -274,13 +272,14 @@ function setTab(name) {
 const countView = what => { try { window.umami && window.umami.track(what); } catch (e) {} };
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") countView("left-app"); });
 function go(name) {
+  if (location.hash.startsWith("#friend-")) history.replaceState(null, "", location.pathname + location.search);
   countView("screen-" + name);
   const prev = current; current = name;
   $$(".view").forEach(v => v.classList.toggle("active", v.id === "v-" + name));
   window.scrollTo(0, 0);
   if (prev === "shuffle" && name !== "shuffle") stopMotion();
   setTab(name);
-  ({ home: enterHome, ask: enterAsk, cosmic: enterCosmic, shuffle: enterShuffle, cut: enterCut, pick: enterPick, journal: enterJournal, library: enterLibrary })[name]?.();
+  ({ home: enterHome, ask: enterAsk, cosmic: enterCosmic, friends: enterFriends, shuffle: enterShuffle, cut: enterCut, pick: enterPick, journal: enterJournal, library: enterLibrary })[name]?.();
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
 
@@ -304,8 +303,8 @@ function makeDatePicker(pfx, hidden) {
     focus() { m.focus(); }
   };
 }
-function makeTimePicker() {
-  const hh = $("#cTimeH"), mi = $("#cTimeMi"), ap = $("#cTimeAP"), h = $("#cTime");
+function makeTimePicker(pfx) {
+  const hh = $("#" + pfx + "H"), mi = $("#" + pfx + "Mi"), ap = $("#" + pfx + "AP"), h = $("#" + pfx);
   hh.innerHTML = '<option value="">Hour</option>' + Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
   mi.innerHTML = '<option value="">Min</option>' + Array.from({ length: 60 }, (_, i) => `<option value="${i}">${String(i).padStart(2, "0")}</option>`).join("");
   const sync = () => { if (!hh.value || mi.value === "") { h.value = ""; return; } let H = +hh.value % 12; if (ap.value === "PM") H += 12; h.value = `${String(H).padStart(2, "0")}:${String(mi.value).padStart(2, "0")}`; };
@@ -316,7 +315,8 @@ function makeTimePicker() {
     disable(v) { [hh, mi, ap].forEach(x => { x.disabled = v; }); }
   };
 }
-const bdayPick = makeDatePicker("bdayS", "bday"), cDatePick = makeDatePicker("cDateS", "cDate"), cTimePick = makeTimePicker();
+const bdayPick = makeDatePicker("bdayS", "bday"), cDatePick = makeDatePicker("cDateS", "cDate"), cTimePick = makeTimePicker("cTime");
+const fDatePick = makeDatePicker("fDateS", "fDate"), fTimePick = makeTimePicker("fTime");
 
 const prefs = store.get("tp.prefs", {});
 let savedBday = prefs.bday || "";
@@ -1330,6 +1330,126 @@ function placeFromHash() {
 }
 window.addEventListener("popstate", placeFromHash);
 
+/* ---------- Friends: saved on this device only ---------- */
+const FKEY = "tp.friends.v1";
+const friends = () => { const l = store.get(FKEY, []); return Array.isArray(l) ? l : []; };
+const RELATIONS = { friend: "Friend", partner: "Partner", crush: "Crush", family: "Family", work: "Coworker", other: "Someone else" };
+let friendOpen = null, friendEditing = null, friendAdding = false;
+const signTag = i => `${SIGN[i].glyph} ${SIGN[i].name}`;
+
+function enterFriends() { friendOpen = null; friendEditing = null; friendAdding = false; renderFriends(); }
+function showFriendForm(f) {
+  friendEditing = f || null; friendAdding = true; friendOpen = null;
+  renderFriends();
+  $("#fName").value = f ? f.name : ""; $("#fRel").value = f ? f.rel : "friend";
+  fDatePick.set(f ? f.date : ""); fTimePick.set(f && !f.unknownTime ? f.time : "");
+  $("#fNoTime").checked = !!(f && f.unknownTime); fTimePick.disable($("#fNoTime").checked);
+  $("#fPlace").value = f && f.place ? f.place.label : ""; $("#fErr").textContent = "";
+  $("#friendForm").scrollIntoView({ block: "start" }); $("#fName").focus();
+}
+function renderFriends() {
+  const list = friends(), me = cosmicProfile(), f = friendOpen && list.find(x => x.id === friendOpen);
+  const formOpen = !f && (friendAdding || !list.length);
+  $("#friendsHero").hidden = !!f;
+  $("#friendForm").hidden = !formOpen;
+  $("#fCancel").hidden = !list.length;
+  $("#friendDetail").hidden = !f;
+  $("#friendList").hidden = !!f || formOpen;
+  if (f) { renderFriendDetail(f, me); return; }
+  $("#friendDetail").innerHTML = "";
+  let mine = null; if (me) try { mine = computeChart(me); } catch (e) { /* bad saved data */ }
+  const setup = me ? "" : `<div class="panel setup"><h3>Start with your chart</h3><p>Compatibility compares two charts, so add your own birth details first. It takes about a minute and stays on this device.</p><div class="row left"><button class="btn primary small" type="button" data-go="cosmic">Set up my chart</button></div></div>`;
+  $("#friendList").innerHTML = setup + `<ul class="friends">${list.map(x => {
+    let sub = "", line = "";
+    try { const ch = friendChart(x); sub = `${signTag(ch.placements[0].sign)} sun`; if (mine) line = synastry(mine, ch, me.unknownTime, x.unknownTime).headline; } catch (e) { /* bad saved data */ }
+    return `<li><button type="button" class="panel friend" data-friend="${esc(x.id)}"><span class="fname">${esc(x.name)}</span><span class="fmeta">${RELATIONS[x.rel] || "Friend"} · ${sub}</span>${line ? `<span class="fline">${esc(line)}</span>` : ""}<span class="fgo" aria-hidden="true">›</span></button></li>`;
+  }).join("")}</ul><div class="row left"><button class="btn primary small" type="button" id="fAdd">Add someone</button></div><p class="hint">Saved on this device only. Clearing your browser removes them.</p>`;
+}
+function renderFriendDetail(f, me) {
+  const el = $("#friendDetail"), name = esc(f.name), back = `<div class="row left"><button class="btn ghost small" type="button" data-fback>‹ All friends</button></div>`;
+  const actions = `<div class="row"><button class="btn ghost small" type="button" id="fEdit">Edit details</button><button class="btn ghost small" type="button" id="fDelete">Remove ${name}</button></div>`;
+  let theirs, mine;
+  try { theirs = friendChart(f); mine = me ? computeChart(me) : null; } catch (e) { el.innerHTML = back + `<p class="panel">Those birth details couldn't be read. Edit and save them again.</p>` + actions; return; }
+  const big = (ch, who, unknown) => {
+    const P = ch.placements, moon = P[1];
+    return `<div class="panel pair"><p class="vlabel">${who}</p><p>☉︎ ${signTag(P[0].sign)}</p><p>☽︎ ${signTag(moon.sign)}${moon.uncertain ? " (or " + SIGN[moon.uncertain.find(s => s !== moon.sign)].name + ")" : ""}</p><p>${ch.asc != null ? "↑ " + signTag(ch.ascSign) : `<span class="hint">${unknown ? "Rising sign needs a birth time" : "Rising sign needs a birth city"}</span>`}</p></div>`;
+  };
+  if (!mine) {
+    el.innerHTML = back + `<h2>You and ${name}</h2><div class="panel setup"><h3>Add your chart to compare</h3><p>${name} is saved. Add your own birth details to see how the two of you line up.</p><div class="row left"><button class="btn primary small" type="button" data-go="cosmic">Set up my chart</button></div></div><div class="pairs">${big(theirs, name, f.unknownTime)}</div>` + actions;
+    return;
+  }
+  const s = synastry(mine, theirs, me.unknownTime, f.unknownTime), between = betweenCard(mine, theirs);
+  const blend = [["Sun", 0, "Core selves"], ["Moon", 1, "Emotional needs"], ["Venus", 3, "Ways of caring"], ["Mars", 4, "Drive and temper"]].map(([k, i, what]) => {
+    const a = SIGN[mine.placements[i].sign], b = SIGN[theirs.placements[i].sign];
+    return `<li><b>${what}</b><span>You: ${a.name} ${k} · ${name}: ${b.name} ${k}</span><span class="hint">${a.element} and ${b.element}: ${EL_BLEND[elementBlend(a.element, b.element)]}.</span></li>`;
+  }).join("");
+  const item = c => `<article class="transit t-${c.tone > 0 ? "easy" : "hard"}"><p class="tglyph" aria-hidden="true">${c.a.glyph} ${c.asp.glyph} ${c.b.glyph}</p><div><h3>Your ${c.a.key === "ASC" ? "rising sign" : c.a.key} ${c.asp.word} ${name}'s ${c.b.key === "ASC" ? "rising sign" : c.b.key}</h3><p>${esc(c.text)}</p><p class="hint">${c.asp.key}, ${c.orb.toFixed(1)}° from exact</p></div></article>`;
+  const rough = me.unknownTime || f.unknownTime;
+  el.innerHTML = `${back}
+<div><p class="eyebrow">${RELATIONS[f.rel] || "Friend"} · two charts side by side</p><h2>You and ${name}</h2></div>
+<p class="friend-head">${esc(s.headline)}</p>
+<div class="pairs">${big(mine, "You", me.unknownTime)}${big(theirs, name, f.unknownTime)}</div>
+<div class="panel areas syn"><p class="vlabel">At a glance</p>${s.areas.map(a => `<div class="area"><span class="area-k">${a.label(f.rel)}</span><span class="meter m-${a.state === "up" ? "up" : a.state === "down" ? "down" : "even"}" aria-hidden="true"><i></i><i></i><i></i></span><span class="area-w">${a.word}</span></div>`).join("")}</div>
+${s.easy.length ? `<div class="panel transits"><p class="vlabel">Where you click</p>${s.easy.map(item).join("")}</div>` : ""}
+${s.hard.length ? `<div class="panel transits"><p class="vlabel">Where you may rub</p>${s.hard.map(item).join("")}</div>` : ""}
+<div class="panel"><p class="vlabel">How your signs blend</p><ul class="blend">${blend}</ul></div>
+<div class="panel between"><button type="button" class="between-card" id="fCard" aria-label="Open ${esc(between.card.name)}"><span class="libface">${ART.face(between.card)}</span></button><div><p class="vlabel">The card between you</p><h3>${esc(between.card.name)}</h3><p>${esc(between.card.upM)}</p><p class="hint">Drawn from the point halfway between your two Suns, so it stays the same for the two of you.</p></div></div>
+<div class="row"><button class="btn primary" type="button" id="fSpread">Pull a connection spread</button></div>
+<p class="symbolic">${rough ? "A birth time is missing, so read the Moon and rising sign loosely. " : ""}No chart can say whether two people will work. Use this to reflect and to start a conversation.</p>
+<p class="hint center-t"><a href="compatibility.html">How compatibility is read</a></p>
+${actions}`;
+  $("#fCard").addEventListener("click", () => openViewer([{ id: between.card.id, both: true }], 0));
+}
+function openFriend(id) {
+  friendOpen = id; friendAdding = false;
+  if (location.hash !== "#friend-" + id) history.pushState(null, "", "#friend-" + id);
+  renderFriends(); window.scrollTo(0, 0); countView("compatibility-viewed");
+}
+function closeFriend() { if (location.hash.startsWith("#friend-")) history.replaceState(null, "", location.pathname + location.search); friendOpen = null; renderFriends(); window.scrollTo(0, 0); }
+// back and forward move between the list and each comparison
+window.addEventListener("popstate", () => {
+  if (current !== "friends") return;
+  friendOpen = location.hash.startsWith("#friend-") ? location.hash.slice(8) : null; friendAdding = false; friendEditing = null;
+  renderFriends(); window.scrollTo(0, 0);
+});
+$("#fNoTime").addEventListener("change", e => fTimePick.disable(e.target.checked));
+$("#fCancel").addEventListener("click", () => { friendAdding = false; friendEditing = null; renderFriends(); window.scrollTo(0, 0); });
+$("#friendForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const err = m => { $("#fErr").textContent = m; };
+  const name = $("#fName").value.trim(), date = fDatePick.get(), unknownTime = $("#fNoTime").checked, time = fTimePick.get(), text = $("#fPlace").value.trim();
+  if (!name) { $("#fName").focus(); return err("Add their name or a nickname."); }
+  if (!date) return err("Add their birth date.");
+  if (new Date(date) > new Date()) return err("That birth date is in the future. Check the year.");
+  if (+date.slice(0, 4) < 1900) return err("Charts here work for birth dates from 1900 onward.");
+  if (!unknownTime && !time) return err("Add their birth time, or tick “I don't know their birth time”.");
+  const c = text ? findCity(text) : null;
+  if (text && !c) return err("That city isn't on the list. Pick the nearest big city, or leave it blank.");
+  if (!c && !unknownTime) return err("Add their birth city so the time can be placed, or tick “I don't know their birth time”.");
+  const entry = { id: friendEditing ? friendEditing.id : Date.now().toString(36), name, rel: $("#fRel").value, date, time: unknownTime ? "" : time, unknownTime, place: c ? { label: c.label, lat: c.lat, lon: c.lon, tz: c.tz } : null };
+  const list = friends(), at = list.findIndex(x => x.id === entry.id);
+  if (at >= 0) list[at] = entry; else list.push(entry);
+  if (!store.set(FKEY, list)) return err("This browser wouldn't save that. Check that private browsing is off.");
+  if (at < 0) countView("friend-added");
+  friendEditing = null; friendAdding = false; err("");
+  Sound.chime(true); Haptic.buzz([12, 50, 18]);
+  openFriend(entry.id);
+});
+$("#v-friends").addEventListener("click", e => {
+  const b = e.target.closest("[data-friend]"); if (b) { openFriend(b.dataset.friend); return; }
+  if (e.target.closest("[data-fback]")) { closeFriend(); return; }
+  if (e.target.closest("#fAdd")) { showFriendForm(null); return; }
+  const f = friendOpen && friends().find(x => x.id === friendOpen);
+  if (!f) return;
+  if (e.target.closest("#fEdit")) { showFriendForm(f); return; }
+  if (e.target.closest("#fSpread")) { go("ask"); renderSpreadOpts("connection"); $("#q").value = `What helps my connection with ${f.name}?`; $("#q").focus(); return; }
+  const d = e.target.closest("#fDelete");
+  if (d) {
+    if (!d.classList.contains("armed")) { d.classList.add("armed"); d.textContent = "Tap again to remove"; setTimeout(() => { d.classList.remove("armed"); d.textContent = "Remove " + f.name; }, 3000); return; }
+    store.set(FKEY, friends().filter(x => x.id !== f.id)); toast("Removed"); closeFriend();
+  }
+});
+
 /* ---------- Today: your daily horoscope ---------- */
 function renderToday() {
   const now = new Date(), p = cosmicProfile(), el = $("#horoscope");
@@ -1531,5 +1651,7 @@ $("#installBtn").textContent = COPY.install;
 updateJCount();
 setTab("home");
 enterHome();
+// links from the website can open a tab directly
+if (location.hash === "#friends") go("friends"); else if (location.hash === "#chart") go("cosmic"); else if (location.hash.startsWith("#friend-")) history.replaceState(null, "", location.pathname + location.search);
 if (location.hash.startsWith("#placement-")) placeFromHash();
 })();

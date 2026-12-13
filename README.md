@@ -8,13 +8,14 @@ An [amaris ct](https://amarisct.github.io/Amaris/) project.
 
 ## Features
 
-- **Four tabs:** Today, Tarot, Chart and Friends (compatibility coming soon).
+- **Four tabs:** Today, Tarot, Chart and Friends.
+- **Compatibility (Friends tab):** add a friend's or partner's birth details and see how the two charts line up: where you click, where you may rub, element blends, the card between you and a connection spread. Saved on the device only.
 - **Daily horoscope (Today tab):** each day TarotParrot compares the current sky with your own birth chart (aspects with orbs, fast planets for the day, slow planets as big themes) and turns it into a headline, Do and Don't lists, a love/work/mind/energy glance, and plain-language explanations. Plus card of the day, the moon today and where every planet is, with Mercury retrograde alerts.
 
 - **Readings that answer the question,** in softer, symbolic language ("the cards suggest…"), never claiming certainty about other people or the future.
 - **Cards read together:** each reading explains how key cards support, pull against, or echo each other, using their elements, positions and reversals.
 - **Question types:** The app reads the topic (love, work, money, health, family, friends, home, studies, creative work, life path) and the kind of question: yes-or-no, when, how, why, how someone feels, how something will turn out, or a choice between two options. Each reading opens with a direct answer, then explains it through the cards' positions.
-- **Spreads:** Single Pull, Yes or No, Past · Present · Future, Love, Career, Decision, Personal Growth, Celtic Cross, plus New Moon and Full Moon spreads that appear during those phases.
+- **Spreads:** Single Pull, Yes or No, Past · Present · Future, Love, Connection, Career, Decision, Personal Growth, Celtic Cross, plus New Moon and Full Moon spreads that appear during those phases.
 - **Clarifier cards** to add detail to one position without redrawing.
 - **Card of the day** with a streak counter, plus birth and personal year cards from your birthday.
 - **Learn the cards:** browse and search all 78 original watercolor-and-gold cards, upright and reversed.
@@ -31,7 +32,8 @@ An [amaris ct](https://amarisct.github.io/Amaris/) project.
 
 - `index.html`: the whole app, built from `src/`
 - `manifest.webmanifest`, `sw.js`, `icons/`: home-screen install and offline support
+- `compatibility.html`: a plain guide to chart comparison, for people searching for it
 - `cards/`: one page per card (78), plus `cards/index.html`, for people searching card meanings; `sitemap.xml` lists every page for Google
-- `src/`: `deck.js` meanings, `question.js` question reading and answers, `art.js` card art, `app.js` app logic, `style.css`, `index.template.html`
+- `src/`: `friends.js` chart comparison, `deck.js` meanings, `question.js` question reading and answers, `art.js` card art, `app.js` app logic, `style.css`, `index.template.html`
 
 To change the app, edit files in `src/`, then run `python3 build.py` to rebuild `index.html`, and `node src/make-card-pages.js` to rebuild the card pages and sitemap.

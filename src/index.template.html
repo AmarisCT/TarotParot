@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Free Tarot Reading and Daily Horoscope | TarotParrot</title>
-<meta name="description" content="Free online tarot reading shuffled by you, plus a daily horoscope from your own birth chart and all 78 card meanings. No account needed.">
+<meta name="description" content="Free tarot readings shuffled by you, a daily horoscope from your birth chart, chart compatibility and all 78 card meanings. No account needed.">
 <meta name="theme-color" content="#4a2330">
 <link rel="canonical" href="https://amarisct.github.io/TarotParot/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TarotParrot">
 <meta property="og:title" content="Free Tarot Reading and Daily Horoscope | TarotParrot">
-<meta property="og:description" content="Free online tarot reading shuffled by you, plus a daily horoscope from your own birth chart and all 78 card meanings. No account needed.">
+<meta property="og:description" content="Free tarot readings shuffled by you, a daily horoscope from your birth chart, chart compatibility and all 78 card meanings. No account needed.">
 <meta property="og:url" content="https://amarisct.github.io/TarotParot/">
 <meta property="og:image" content="https://amarisct.github.io/TarotParot/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="A watercolor parrot perched on a crystal ball beside a gold star, with the words TarotParrot and A little birdie told me.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Free Tarot Reading and Daily Horoscope | TarotParrot">
-<meta name="twitter:description" content="Free online tarot reading shuffled by you, plus a daily horoscope from your own birth chart and all 78 card meanings. No account needed.">
+<meta name="twitter:description" content="Free tarot readings shuffled by you, a daily horoscope from your birth chart, chart compatibility and all 78 card meanings. No account needed.">
 <meta name="twitter:image" content="https://amarisct.github.io/TarotParot/og-image.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -34,7 +34,7 @@
 /*STYLE*/
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="8f2c6503-a3b6-4358-bc12-5c25381f39a4" data-domains="amarisct.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://amarisct.github.io/TarotParot/#site", "url": "https://amarisct.github.io/TarotParot/", "name": "TarotParrot", "description": "Free online tarot reading shuffled by you, plus a daily horoscope from your own birth chart and all 78 card meanings. No account needed.", "inLanguage": "en"}, {"@type": "WebApplication", "name": "TarotParrot", "url": "https://amarisct.github.io/TarotParot/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://amarisct.github.io/TarotParot/og-image.jpg", "publisher": {"@type": "Organization", "name": "amaris ct", "url": "https://amarisct.github.io/Amaris/"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://amarisct.github.io/TarotParot/#site", "url": "https://amarisct.github.io/TarotParot/", "name": "TarotParrot", "description": "Free tarot readings shuffled by you, a daily horoscope from your birth chart, chart compatibility and all 78 card meanings. No account needed.", "inLanguage": "en"}, {"@type": "WebApplication", "name": "TarotParrot", "url": "https://amarisct.github.io/TarotParot/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://amarisct.github.io/TarotParot/og-image.jpg", "publisher": {"@type": "Organization", "name": "amaris ct", "url": "https://amarisct.github.io/Amaris/"}}]}</script>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -83,6 +83,7 @@
       <h2 id="h-about">Free tarot readings and a horoscope made for your chart</h2>
       <p>TarotParrot is a free online tarot reading app. Ask a question, shuffle the deck yourself and choose a spread, from a single card or yes-or-no pull to the Celtic Cross. No account is needed.</p>
       <p>Add your birth date, time and city to see your birth chart and a daily horoscope that compares today's sky with it. Readings are symbolic, for reflection, not predictions.</p>
+      <p>Save the people in your life under Friends to compare <a href="compatibility.html">birth chart compatibility</a>.</p>
       <p><a href="cards/">Read all 78 tarot card meanings</a>, or start with <a href="cards/the-fool/">The Fool</a>, <a href="cards/the-lovers/">The Lovers</a>, <a href="cards/death/">Death</a>, <a href="cards/the-tower/">The Tower</a> or <a href="cards/the-star/">The Star</a>.</p>
     </section>
     <div class="install">
@@ -136,18 +137,26 @@
 
   <!-- 1d. Friends -->
   <section class="view" id="v-friends" aria-labelledby="h-friends">
-    <div class="hero">
+    <div class="hero" id="friendsHero">
       <p class="eyebrow">Friends</p>
       <h2 id="h-friends">Your people, written in the stars</h2>
-      <p class="instr">Add the people in your life to see how your charts fit together, and pull a connection spread for any pair.</p>
+      <p class="instr">Add someone's birth details to see how your two charts line up: where you click, where you may rub, and the card between you.</p>
     </div>
-    <section class="panel soon">
-      <p class="eyebrow">Coming in a future update</p>
-      <h3>Compatibility is on its way</h3>
-      <p>Soon you'll be able to save your friends' and partners' birth details, compare charts side by side, see where you click and where you clash, and share an invite link so friends can add themselves.</p>
-      <p>Until then, try a Love or Connection reading in Tarot.</p>
-      <div class="row left"><button class="btn ghost small" type="button" data-go="ask">Go to Tarot</button><button class="btn ghost small" type="button" data-go="cosmic">Make sure your chart is set up</button></div>
-    </section>
+    <form class="panel cosmic-form" id="friendForm" autocomplete="off" hidden>
+      <div class="field"><label for="fName">Their name</label><input type="text" id="fName" maxlength="30" placeholder="A name or nickname"></div>
+      <div class="field"><label for="fRel">Who are they to you?</label><select id="fRel"><option value="friend">Friend</option><option value="partner">Partner</option><option value="crush">Crush</option><option value="family">Family</option><option value="work">Coworker</option><option value="other">Someone else</option></select></div>
+      <div class="field"><span class="flabel" id="fDateSL">Their birth date</span><div class="dsel" role="group" aria-labelledby="fDateSL"><label class="sr" for="fDateSM">Month</label><select id="fDateSM"></select><label class="sr" for="fDateSD">Day</label><select id="fDateSD"></select><label class="sr" for="fDateSY">Year</label><select id="fDateSY"></select></div><input type="hidden" id="fDate"></div>
+      <div class="field"><span class="flabel" id="fTimeL">Their birth time</span><div class="tsel" role="group" aria-labelledby="fTimeL"><label class="sr" for="fTimeH">Hour</label><select id="fTimeH"></select><span class="colon" aria-hidden="true">:</span><label class="sr" for="fTimeMi">Minute</label><select id="fTimeMi"></select><label class="sr" for="fTimeAP">AM or PM</label><select id="fTimeAP"><option value="AM">AM</option><option value="PM">PM</option></select></div><input type="hidden" id="fTime">
+        <label class="check" for="fNoTime"><input type="checkbox" id="fNoTime"> I don't know their birth time</label></div>
+      <div class="field"><label for="fPlace">Their birth city</label><input type="text" id="fPlace" list="cityList" placeholder="Start typing, like Tacoma or Delhi">
+        <p class="hint">Not listed? Pick the nearest big city. Leave it blank if you don't know their birth time either.</p></div>
+      <p class="err" id="fErr" role="alert"></p>
+      <div class="row left"><button class="btn primary" type="submit">Compare our charts</button><button class="btn ghost" type="button" id="fCancel" hidden>Cancel</button></div>
+      <p class="hint">Their details are saved on this device only and are never sent anywhere. Add only what they'd be happy for you to keep.</p>
+    </form>
+    <div class="friend-list" id="friendList"></div>
+    <div class="friend-detail" id="friendDetail" hidden></div>
+    <p class="hint center-t"><a href="compatibility.html">How birth chart compatibility works</a></p>
   </section>
 
   <!-- 1d. One placement, explored -->

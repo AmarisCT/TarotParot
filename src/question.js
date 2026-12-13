@@ -116,6 +116,7 @@ function connectCards(cards, positions, spread) {
     : spread === "celtic" ? [[0, 1], [2, 0], [0, 9], [6, 9]]
     : spread === "love" ? [[0, 1], [2, 3], [2, 4]]
     : spread === "decision" ? [[0, 1], [2, 3]]
+    : spread === "connection" ? [[0, 1], [2, 3]]
     : spread === "career" ? [[1, 2], [2, 3]]
     : spread === "growth" ? [[0, 1], [1, 2]]
     : spread === "newmoon" ? [[0, 1], [2, 3]]
@@ -175,6 +176,7 @@ function roles(spread, cards) {
   if (spread === "decision") return { now: cards[2], block: cards[2], out: cards[3], adv: cards[3], root: cards[2], a: cards[0], b: cards[1] };
   if (spread === "growth") return { now: cards[0], block: cards[1], out: cards[2], adv: cards[2], root: cards[0] };
   if (spread === "love") return { now: cards[2], block: cards[3], out: cards[4], adv: cards[0], root: cards[0] };
+  if (spread === "connection") return { now: cards[2], block: cards[2], out: cards[3], adv: cards[3], root: cards[0] };
   if (spread === "career") return { now: cards[0], block: cards[2], out: cards[3], adv: cards[3], root: cards[1] };
   if (spread === "newmoon") return { now: cards[0], block: cards[1], out: cards[3], adv: cards[2], root: cards[1] };
   if (spread === "fullmoon") return { now: cards[0], block: cards[2], out: cards[4], adv: cards[4], root: cards[1] };
@@ -233,7 +235,7 @@ function answerReading(r, positions) {
     lines.push(story);
     lines.push(`What speeds it up: ${lc(advice)}`);
   } else if (A.type === "feel") {
-    const them = r.spread === "love" ? cards[1] : r.spread === "celtic" ? cards[7] : r.spread === "three" ? cards[1] : cards[0];
+    const them = r.spread === "love" || r.spread === "connection" ? cards[1] : r.spread === "celtic" ? cards[7] : r.spread === "three" ? cards[1] : cards[0];
     const sub = A.sub || "they", poss = sub === "she" ? "Her" : sub === "he" ? "His" : sub === "they" ? "Their" : sub.charAt(0).toUpperCase() + sub.slice(1) + "'s";
     const FL = LENS[(A.topic || TOPICS[0]).key], feel = them.arcana === "major" ? FL.major : FL[them.suit];
     verdict = `The cards suggest ${poss.toLowerCase().replace(/^your /, "your ")} feelings lean toward ${kws(them)}.`;

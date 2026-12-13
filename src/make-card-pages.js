@@ -61,7 +61,7 @@ ${extra}</head><body><main>`;
 const foot = rel => `<footer class="foot"><a href="${rel}">TarotParrot</a> · A little birdie told me. · an <a href="https://amarisct.github.io/Amaris/">amaris ct</a> project · <a href="${rel}privacy.html">Privacy</a></footer></main></body></html>\n`;
 
 fs.mkdirSync(path.join(OUT, "cards"), { recursive: true });
-const urls = [SITE, SITE + "cards/", SITE + "privacy.html"];
+const urls = [SITE, SITE + "cards/", SITE + "compatibility.html", SITE + "privacy.html"];
 DECK.forEach((k, i) => {
   const s = slug(k), url = `${SITE}cards/${s}/`, prev = DECK[(i + 77) % 78], next = DECK[(i + 1) % 78];
   const base = `${k.name} Tarot Meaning: Upright & Reversed`;
@@ -98,9 +98,50 @@ DECK.forEach((k, i) => {
 const groups = [["Major Arcana", DECK.filter(k => k.arcana === "major")], ...["wands", "cups", "swords", "pentacles"].map(s => [SUITS[s].name, DECK.filter(k => k.suit === s)])];
 fs.writeFileSync(path.join(OUT, "cards", "index.html"), head("Tarot Card Meanings: All 78 Cards | TarotParrot", "Every tarot card's meaning, upright and reversed, with what it means for love, work and money. Original watercolor cards from TarotParrot.", SITE + "cards/", `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CollectionPage", name: "Tarot card meanings", url: SITE + "cards/", mainEntity: { "@type": "ItemList", numberOfItems: DECK.length, itemListElement: DECK.map((k, n) => ({ "@type": "ListItem", position: n + 1, name: k.name, url: `${SITE}cards/${slug(k)}/` })) } })}</script>`) + `
 <header class="top"><a class="brand" href="../">TarotParrot</a><p class="crumbs" style="margin:0">A little birdie told me.</p></header>
-<h1>Tarot card meanings</h1><p class="lede">All 78 cards, upright and reversed, with what each means for love, work, money and more. Tap a card to read it in full, or <a href="../">ask TarotParrot a question</a>.</p>
+<h1>Tarot card meanings</h1><p class="lede">All 78 cards, upright and reversed, with what each means for love, work, money and more. Tap a card to read it in full, or <a href="../">ask TarotParrot a question</a>. Curious about two people instead? See <a href="../compatibility.html">birth chart compatibility</a>.</p>
 ${groups.map(([g, ks]) => `<section class="panel"><h2>${g}</h2><ul class="grid">${ks.map(k => `<li><a href="${slug(k)}/"><span class="card">${ART.face(k)}</span>${esc(k.name)}</a></li>`).join("")}</ul></section>`).join("")}
 ` + foot("../"));
+/* a plain guide to what the Friends tab compares */
+{
+  const url = SITE + "compatibility.html", title = "Birth Chart Compatibility: How to Compare Two Charts | TarotParrot",
+    desc = "How birth chart compatibility works: what the Sun, Moon, Venus and Mars show between two people, what the aspects mean, and how elements blend.";
+  const ld = { "@context": "https://schema.org", "@type": "Article", headline: "Birth chart compatibility: how to compare two charts", description: desc, url, image: `${SITE}og-image.jpg`, publisher: { "@type": "Organization", name: "TarotParrot" } };
+  const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["TarotParrot", SITE], ["Birth chart compatibility", url]].map(([name, item], n) => ({ "@type": "ListItem", position: n + 1, name, item })) };
+  const table = (heads, rows) => `<table><thead><tr>${heads.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c, i) => `<td data-label="${heads[i + 1]}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const html = head(title, desc, url, `<script type="application/ld+json">${JSON.stringify(ld)}</script><script type="application/ld+json">${JSON.stringify(crumbs)}</script>`) + `
+<header class="top"><a class="brand" href="./">TarotParrot</a><nav class="crumbs" aria-label="Breadcrumb"><a href="./">Home</a> › Compatibility</nav></header>
+<h1>Birth chart compatibility</h1>
+<p class="lede">Sun signs alone say little about two people. A chart comparison looks at where each person's planets sit in relation to the other's. Here is how to read one. It is a symbolic language for reflection, not a verdict on anyone.</p>
+<p style="margin:0"><a class="cta" href="./#friends">Compare two charts</a></p>
+<section class="panel"><h2>Start with four placements</h2>${table(["Placement", "What it speaks to", "A question to ask"], [
+  ["Sun", "Who you each are at the core", "Can we both be ourselves here?"],
+  ["Moon", "What each of you needs to feel safe", "Do we comfort each other the way the other wants?"],
+  ["Venus", "How you show care and what you enjoy", "Does my affection arrive the way I mean it?"],
+  ["Mars", "Drive, desire and temper", "What happens when we disagree?"]])}
+<p>Mercury adds how you talk, Saturn how things hold up over time, and the rising sign how you first come across. The rising sign needs a birth time and city.</p></section>
+<section class="panel"><h2>Aspects: the angles between planets</h2><p>An aspect is a particular angle between one person's planet and the other's. The closer it is to exact, the more weight it usually gets.</p>${table(["Aspect", "Angle", "How it tends to feel"], [
+  ["Conjunction ☌", "0°", "Strong and merged. Gentle planets feel warm; Mars or Saturn can feel heavy or heated."],
+  ["Sextile ⚹", "60°", "Friendly, with a little effort."],
+  ["Square □", "90°", "Friction that asks for adjustment."],
+  ["Trine △", "120°", "Ease and natural flow."],
+  ["Opposition ☍", "180°", "Attraction and tug of war: two sides of one theme."]])}
+<p>A comparison with only easy aspects is not automatically better. Friction can be where people learn the most, and ease can be taken for granted.</p></section>
+<section class="panel"><h2>How the elements blend</h2>${table(["Elements", "Signs", "Common pattern"], [
+  ["Same element", "Such as Aries and Leo", "A similar rhythm. Easy to understand, sometimes too alike."],
+  ["Fire with Air", "Aries, Leo, Sagittarius with Gemini, Libra, Aquarius", "Ideas and action feed each other."],
+  ["Earth with Water", "Taurus, Virgo, Capricorn with Cancer, Scorpio, Pisces", "Steadiness and feeling support each other."],
+  ["Fire with Water, Earth with Air", "Such as Leo and Scorpio", "Contrast: friction, or a useful balance."],
+  ["Fire with Earth, Air with Water", "Such as Aries and Taurus", "Different speeds. Each may stretch the other."]])}</section>
+<section class="panel"><h2>Without a birth time</h2><p>You can still compare the Sun and most planets. The Moon moves about 13 degrees a day, so it may be uncertain, and the rising sign is left out.</p></section>
+<section class="panel"><h2>Keep it kind</h2><p>No chart can tell you whether someone loves you or whether a relationship will last. Use what you read to start a conversation. In TarotParrot's Friends tab, the birth details you add are saved on your device and are not sent anywhere.</p><p><a class="cta" href="./#friends">Add a friend</a></p></section>
+<p>Want a second angle? <a href="cards/">Read the tarot card meanings</a>, including <a href="cards/the-lovers/">The Lovers</a> and <a href="cards/two-of-cups/">Two of Cups</a>.</p>
+` + foot("./");
+  fs.writeFileSync(path.join(OUT, "compatibility.html"), html);
+}
+/* lastmod is only as useful as it is true: the day a page last changed, not the day of the build */
+const { execFileSync } = require("child_process");
+const git = args => { try { return execFileSync("git", args, { cwd: OUT, encoding: "utf8" }).trim(); } catch (e) { return ""; } };
 const today = new Date().toISOString().slice(0, 10);
-fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+const lastmod = u => { let f = u.slice(SITE.length); if (!f || f.endsWith("/")) f += "index.html"; return git(["status", "--porcelain", "--", f]) ? today : git(["log", "-1", "--format=%cs", "--", f]) || today; };
+fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u}</loc><lastmod>${lastmod(u)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 console.log(`wrote ${DECK.length} card pages, cards/index.html and sitemap.xml (${urls.length} URLs) to ${OUT}`);

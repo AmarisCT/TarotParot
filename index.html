@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Free Tarot Reading and Daily Horoscope | TarotParrot</title>
-<meta name="description" content="Free online tarot reading shuffled by you, plus a daily horoscope from your own birth chart and all 78 card meanings. No account needed.">
+<meta name="description" content="Free tarot readings shuffled by you, a daily horoscope from your birth chart, chart compatibility and all 78 card meanings. No account needed.">
 <meta name="theme-color" content="#4a2330">
 <link rel="canonical" href="https://amarisct.github.io/TarotParot/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TarotParrot">
 <meta property="og:title" content="Free Tarot Reading and Daily Horoscope | TarotParrot">
-<meta property="og:description" content="Free online tarot reading shuffled by you, plus a daily horoscope from your own birth chart and all 78 card meanings. No account needed.">
+<meta property="og:description" content="Free tarot readings shuffled by you, a daily horoscope from your birth chart, chart compatibility and all 78 card meanings. No account needed.">
 <meta property="og:url" content="https://amarisct.github.io/TarotParot/">
 <meta property="og:image" content="https://amarisct.github.io/TarotParot/og-image.jpg">
 <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="A watercolor parrot perched on a crystal ball beside a gold star, with the words TarotParrot and A little birdie told me.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Free Tarot Reading and Daily Horoscope | TarotParrot">
-<meta name="twitter:description" content="Free online tarot reading shuffled by you, plus a daily horoscope from your own birth chart and all 78 card meanings. No account needed.">
+<meta name="twitter:description" content="Free tarot readings shuffled by you, a daily horoscope from your birth chart, chart compatibility and all 78 card meanings. No account needed.">
 <meta name="twitter:image" content="https://amarisct.github.io/TarotParot/og-image.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -365,6 +365,35 @@ details.personal[open] summary::before { content: "−"; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* ---------- friends ---------- */
+.friend-list, .friend-detail { display: flex; flex-direction: column; gap: 14px; }
+.friends { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.friend { position: relative; width: 100%; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; padding-right: 44px; color: var(--parch); }
+.fname { font-family: var(--display); font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }
+.fmeta { font-family: var(--sc); letter-spacing: .04em; font-size: 15px; color: var(--gold-hi); }
+.fline { font-size: 16px; color: #e6d6b2; }
+.fgo { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 26px; color: var(--gold-hi); }
+.friend-head { margin: 0; font-family: var(--display); font-size: clamp(22px, 5.5vw, 28px); line-height: 1.2; color: var(--gold-hi); text-shadow: 0 2px 14px rgba(30, 10, 15, .8); }
+.friend-detail h2 { overflow-wrap: anywhere; }
+.pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+.pair { padding: 14px; }
+.pair p { margin: 2px 0; overflow-wrap: anywhere; }
+.pair .vlabel { margin-top: 0 !important; }
+.syn .vlabel { margin-top: 0 !important; }
+.syn .area { grid-template-columns: 112px 46px 1fr; }
+.friend-detail .panel > .vlabel:first-child { margin-top: 0 !important; }
+.blend { list-style: none; margin: 6px 0 0; padding: 0; }
+.blend li { display: flex; flex-direction: column; padding: 8px 0; border-top: 1px solid var(--glass-line); }
+.blend li:first-child { border-top: 0; }
+.blend b { font-family: var(--sc); font-weight: 400; letter-spacing: .04em; color: var(--gold-hi); }
+.between { display: grid; grid-template-columns: 104px 1fr; gap: 16px; align-items: start; }
+.between h3 { margin: 2px 0 4px; font-family: var(--display); font-weight: 400; font-size: 24px; }
+.between p { margin: 0 0 6px; }
+.between .vlabel { margin-top: 0 !important; }
+.between-card { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; overflow: hidden; }
+.between-card svg { width: 100%; height: auto; display: block; }
+.center-t a, .about a { color: var(--gold-hi); }
+
 /* ---------- grid spreads (love, career, moon) ---------- */
 .spread.grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 12px; max-width: 620px; }
 .spread.grid .slot { width: calc((100% - 24px) / 3); max-width: 180px; }
@@ -524,14 +553,15 @@ body.short .answer .more, body.short .answer .links, body.short .summary, body.s
 /* ---------- date and time drop-downs ---------- */
 .flabel { font-family: var(--sc); letter-spacing: .05em; color: var(--gold-hi); font-size: 16px; }
 .dsel { display: grid; grid-template-columns: 1.6fr .9fr 1.1fr; gap: 8px; }
+@media (max-width: 400px) { .dsel { grid-template-columns: 1.95fr .85fr 1.1fr; gap: 6px; } .dsel select { font-size: 16px !important; padding-right: 20px !important; padding-left: 8px !important; background-position: right 6px center !important; } }
 .tsel { display: grid; grid-template-columns: 1fr auto 1fr 1fr; gap: 8px; align-items: center; }
 .tsel .colon { font-size: 22px; color: var(--gold-hi); }
 .dsel select, .tsel select, .clarifier select, .cosmic-form select {
   width: 100%; min-height: 48px; font: inherit; font-size: 17px; color: var(--ink); background-color: var(--parch);
-  border: 1px solid var(--parch-dim); border-radius: 10px; padding: 10px 34px 10px 12px; cursor: pointer;
+  border: 1px solid var(--parch-dim); border-radius: 10px; padding: 10px 26px 10px 10px; cursor: pointer;
   -webkit-appearance: none; appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b4a22' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 12px center;
+  background-repeat: no-repeat; background-position: right 9px center;
 }
 .dsel select:disabled, .tsel select:disabled { opacity: .45; cursor: default; }
 .dsel select:invalid, .tsel select:invalid { color: #8a7660; }
@@ -580,7 +610,7 @@ body.modal-open .tabbar { display: none; }
 .t-hard .tglyph { color: #f4bf96; }
 .themes summary { cursor: pointer; font-size: 18px; }
 .themes > .hint { margin: 8px 0 4px; }
-.horoscope .symbolic { font-size: 15px; font-style: italic; color: #e6d6b2; margin: 0; text-align: center; text-shadow: 0 1px 8px rgba(30, 10, 15, .8); }
+.horoscope .symbolic, .friend-detail .symbolic { font-size: 15px; font-style: italic; color: #e6d6b2; margin: 0; text-align: center; text-shadow: 0 1px 8px rgba(30, 10, 15, .8); }
 .setup h3, .soon h3 { margin: 4px 0 6px; font-family: var(--display); font-weight: 400; font-size: 26px; }
 .setup p, .soon p { margin: 0 0 10px; }
 .sky-now .alert { margin: 6px 0 10px; padding: 10px 12px; border: 1px solid #d98a5c; border-radius: 10px; color: #fbe1cc; }
@@ -736,7 +766,7 @@ a.prow:hover, a.prow:focus-visible { background: rgba(217, 180, 94, .1); }
 
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="8f2c6503-a3b6-4358-bc12-5c25381f39a4" data-domains="amarisct.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://amarisct.github.io/TarotParot/#site", "url": "https://amarisct.github.io/TarotParot/", "name": "TarotParrot", "description": "Free online tarot reading shuffled by you, plus a daily horoscope from your own birth chart and all 78 card meanings. No account needed.", "inLanguage": "en"}, {"@type": "WebApplication", "name": "TarotParrot", "url": "https://amarisct.github.io/TarotParot/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://amarisct.github.io/TarotParot/og-image.jpg", "publisher": {"@type": "Organization", "name": "amaris ct", "url": "https://amarisct.github.io/Amaris/"}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://amarisct.github.io/TarotParot/#site", "url": "https://amarisct.github.io/TarotParot/", "name": "TarotParrot", "description": "Free tarot readings shuffled by you, a daily horoscope from your birth chart, chart compatibility and all 78 card meanings. No account needed.", "inLanguage": "en"}, {"@type": "WebApplication", "name": "TarotParrot", "url": "https://amarisct.github.io/TarotParot/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://amarisct.github.io/TarotParot/og-image.jpg", "publisher": {"@type": "Organization", "name": "amaris ct", "url": "https://amarisct.github.io/Amaris/"}}]}</script>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
@@ -785,6 +815,7 @@ a.prow:hover, a.prow:focus-visible { background: rgba(217, 180, 94, .1); }
       <h2 id="h-about">Free tarot readings and a horoscope made for your chart</h2>
       <p>TarotParrot is a free online tarot reading app. Ask a question, shuffle the deck yourself and choose a spread, from a single card or yes-or-no pull to the Celtic Cross. No account is needed.</p>
       <p>Add your birth date, time and city to see your birth chart and a daily horoscope that compares today's sky with it. Readings are symbolic, for reflection, not predictions.</p>
+      <p>Save the people in your life under Friends to compare <a href="compatibility.html">birth chart compatibility</a>.</p>
       <p><a href="cards/">Read all 78 tarot card meanings</a>, or start with <a href="cards/the-fool/">The Fool</a>, <a href="cards/the-lovers/">The Lovers</a>, <a href="cards/death/">Death</a>, <a href="cards/the-tower/">The Tower</a> or <a href="cards/the-star/">The Star</a>.</p>
     </section>
     <div class="install">
@@ -838,18 +869,26 @@ a.prow:hover, a.prow:focus-visible { background: rgba(217, 180, 94, .1); }
 
   <!-- 1d. Friends -->
   <section class="view" id="v-friends" aria-labelledby="h-friends">
-    <div class="hero">
+    <div class="hero" id="friendsHero">
       <p class="eyebrow">Friends</p>
       <h2 id="h-friends">Your people, written in the stars</h2>
-      <p class="instr">Add the people in your life to see how your charts fit together, and pull a connection spread for any pair.</p>
+      <p class="instr">Add someone's birth details to see how your two charts line up: where you click, where you may rub, and the card between you.</p>
     </div>
-    <section class="panel soon">
-      <p class="eyebrow">Coming in a future update</p>
-      <h3>Compatibility is on its way</h3>
-      <p>Soon you'll be able to save your friends' and partners' birth details, compare charts side by side, see where you click and where you clash, and share an invite link so friends can add themselves.</p>
-      <p>Until then, try a Love or Connection reading in Tarot.</p>
-      <div class="row left"><button class="btn ghost small" type="button" data-go="ask">Go to Tarot</button><button class="btn ghost small" type="button" data-go="cosmic">Make sure your chart is set up</button></div>
-    </section>
+    <form class="panel cosmic-form" id="friendForm" autocomplete="off" hidden>
+      <div class="field"><label for="fName">Their name</label><input type="text" id="fName" maxlength="30" placeholder="A name or nickname"></div>
+      <div class="field"><label for="fRel">Who are they to you?</label><select id="fRel"><option value="friend">Friend</option><option value="partner">Partner</option><option value="crush">Crush</option><option value="family">Family</option><option value="work">Coworker</option><option value="other">Someone else</option></select></div>
+      <div class="field"><span class="flabel" id="fDateSL">Their birth date</span><div class="dsel" role="group" aria-labelledby="fDateSL"><label class="sr" for="fDateSM">Month</label><select id="fDateSM"></select><label class="sr" for="fDateSD">Day</label><select id="fDateSD"></select><label class="sr" for="fDateSY">Year</label><select id="fDateSY"></select></div><input type="hidden" id="fDate"></div>
+      <div class="field"><span class="flabel" id="fTimeL">Their birth time</span><div class="tsel" role="group" aria-labelledby="fTimeL"><label class="sr" for="fTimeH">Hour</label><select id="fTimeH"></select><span class="colon" aria-hidden="true">:</span><label class="sr" for="fTimeMi">Minute</label><select id="fTimeMi"></select><label class="sr" for="fTimeAP">AM or PM</label><select id="fTimeAP"><option value="AM">AM</option><option value="PM">PM</option></select></div><input type="hidden" id="fTime">
+        <label class="check" for="fNoTime"><input type="checkbox" id="fNoTime"> I don't know their birth time</label></div>
+      <div class="field"><label for="fPlace">Their birth city</label><input type="text" id="fPlace" list="cityList" placeholder="Start typing, like Tacoma or Delhi">
+        <p class="hint">Not listed? Pick the nearest big city. Leave it blank if you don't know their birth time either.</p></div>
+      <p class="err" id="fErr" role="alert"></p>
+      <div class="row left"><button class="btn primary" type="submit">Compare our charts</button><button class="btn ghost" type="button" id="fCancel" hidden>Cancel</button></div>
+      <p class="hint">Their details are saved on this device only and are never sent anywhere. Add only what they'd be happy for you to keep.</p>
+    </form>
+    <div class="friend-list" id="friendList"></div>
+    <div class="friend-detail" id="friendDetail" hidden></div>
+    <p class="hint center-t"><a href="compatibility.html">How birth chart compatibility works</a></p>
   </section>
 
   <!-- 1d. One placement, explored -->
@@ -1496,6 +1535,7 @@ function connectCards(cards, positions, spread) {
     : spread === "celtic" ? [[0, 1], [2, 0], [0, 9], [6, 9]]
     : spread === "love" ? [[0, 1], [2, 3], [2, 4]]
     : spread === "decision" ? [[0, 1], [2, 3]]
+    : spread === "connection" ? [[0, 1], [2, 3]]
     : spread === "career" ? [[1, 2], [2, 3]]
     : spread === "growth" ? [[0, 1], [1, 2]]
     : spread === "newmoon" ? [[0, 1], [2, 3]]
@@ -1555,6 +1595,7 @@ function roles(spread, cards) {
   if (spread === "decision") return { now: cards[2], block: cards[2], out: cards[3], adv: cards[3], root: cards[2], a: cards[0], b: cards[1] };
   if (spread === "growth") return { now: cards[0], block: cards[1], out: cards[2], adv: cards[2], root: cards[0] };
   if (spread === "love") return { now: cards[2], block: cards[3], out: cards[4], adv: cards[0], root: cards[0] };
+  if (spread === "connection") return { now: cards[2], block: cards[2], out: cards[3], adv: cards[3], root: cards[0] };
   if (spread === "career") return { now: cards[0], block: cards[2], out: cards[3], adv: cards[3], root: cards[1] };
   if (spread === "newmoon") return { now: cards[0], block: cards[1], out: cards[3], adv: cards[2], root: cards[1] };
   if (spread === "fullmoon") return { now: cards[0], block: cards[2], out: cards[4], adv: cards[4], root: cards[1] };
@@ -1613,7 +1654,7 @@ function answerReading(r, positions) {
     lines.push(story);
     lines.push(`What speeds it up: ${lc(advice)}`);
   } else if (A.type === "feel") {
-    const them = r.spread === "love" ? cards[1] : r.spread === "celtic" ? cards[7] : r.spread === "three" ? cards[1] : cards[0];
+    const them = r.spread === "love" || r.spread === "connection" ? cards[1] : r.spread === "celtic" ? cards[7] : r.spread === "three" ? cards[1] : cards[0];
     const sub = A.sub || "they", poss = sub === "she" ? "Her" : sub === "he" ? "His" : sub === "they" ? "Their" : sub.charAt(0).toUpperCase() + sub.slice(1) + "'s";
     const FL = LENS[(A.topic || TOPICS[0]).key], feel = them.arcana === "major" ? FL.major : FL[them.suit];
     verdict = `The cards suggest ${poss.toLowerCase().replace(/^your /, "your ")} feelings lean toward ${kws(them)}.`;
@@ -2298,6 +2339,130 @@ ${pt.retro && PL_RETRO[pt.key] ? `<section class="panel plc-sec"><h3>Retrograde<
 <div class="row"><button class="btn ghost" type="button" data-back="1">Back to your chart</button><button class="btn primary" type="button" id="plcAsk">Ask the cards about my ${escP(pt.key === "ASC" ? "rising sign" : pt.label)}</button></div>`;
 }
 
+/* ===== Friends: how two birth charts line up. All of it is worked out on this device. ===== */
+const SYN_POINTS = ["Sun", "Moon", "Mercury", "Venus", "Mars", "Jupiter", "Saturn", "ASC"];
+const SYN_PERSONAL = new Set(["Sun", "Moon", "Mercury", "Venus", "Mars", "ASC"]);
+const SYN_WEIGHT = { Sun: 1.4, Moon: 1.5, Mercury: 1.1, Venus: 1.35, Mars: 1.15, Jupiter: .8, Saturn: .9, ASC: 1.1 };
+const SYN_ASPECTS = [
+  { key: "conjunction", angle: 0, orb: 7, glyph: "☌", word: "sits with" },
+  { key: "sextile", angle: 60, orb: 4, glyph: "⚹", word: "gets along with" },
+  { key: "square", angle: 90, orb: 6, glyph: "□", word: "bumps against" },
+  { key: "trine", angle: 120, orb: 6, glyph: "△", word: "flows with" },
+  { key: "opposition", angle: 180, orb: 7, glyph: "☍", word: "faces" }
+];
+/* one easy and one harder line for every pair of points, written so it reads the same from either side */
+const SYN_LINES = {
+  "Sun-Sun": ["You recognise something in each other. Being yourselves in the same room tends to come easily.", "You may both want to lead. Taking turns keeps it friendly."],
+  "Sun-Moon": ["One of you shines and the other feels at home in that light. This is a classic sign of comfort.", "What one does with confidence can brush the other's feelings. Gentle check-ins help."],
+  "Sun-Mercury": ["Talking tends to help you both feel seen. Good questions come naturally.", "You may argue the point when one of you just wants to be heard."],
+  "Sun-Venus": ["Warmth and appreciation come easily here. You may simply like who the other one is.", "Affection can turn into wanting the other to change a little. Say what you admire."],
+  "Sun-Mars": ["You can get each other moving. Plans turn into action.", "Sparks can become sparring. Point the energy at something you both want."],
+  "Sun-Jupiter": ["You may leave each other feeling bigger and more hopeful.", "Together you can overpromise or overdo it. Keep one foot on the ground."],
+  "Saturn-Sun": ["There is a steadying quality here. One of you may help the other follow through.", "One of you can feel judged or held back. Kindness with feedback matters."],
+  "ASC-Sun": ["There is an easy first pull: one of you likes exactly how the other shows up.", "First impressions can mislead here. Give it a second conversation."],
+  "Moon-Moon": ["Your moods understand each other. Comfort looks similar to you both.", "You may soothe yourselves in opposite ways. Ask what helps instead of guessing."],
+  "Mercury-Moon": ["Feelings can be put into words between you, which is rare and useful.", "Logic may answer a feeling. Listen first, fix later."],
+  "Moon-Venus": ["Tenderness comes naturally. Small kindnesses land well.", "Each may wait for the other to show care first. Say what you need."],
+  "Mars-Moon": ["One of you can stir the other into feeling brave and alive.", "Feelings can flare quickly. A pause before replying protects you both."],
+  "Jupiter-Moon": ["There is generosity here: it can feel safe to hope out loud.", "Reassurance can run ahead of reality. Be honest about what you can give."],
+  "Moon-Saturn": ["This can feel dependable, like someone who stays when it matters.", "One may seem cool when the other needs warmth. Name it rather than pulling away."],
+  "ASC-Moon": ["One of you feels instinctively comfortable around the other.", "Moods can be misread from the outside. Ask before assuming."],
+  "Mercury-Mercury": ["Conversation flows. You may finish each other's thoughts.", "You process things differently. Slow down and repeat back what you heard."],
+  "Mercury-Venus": ["Kind words come easily, and so does shared taste.", "Politeness can cover the real point. Gentle honesty is welcome."],
+  "Mars-Mercury": ["Lively talk and quick decisions. You can sharpen each other's ideas.", "Words can come out sharper than meant. Reread before you send."],
+  "Jupiter-Mercury": ["Big ideas grow between you. Plans and jokes both get longer.", "It is easy to talk about everything and decide nothing."],
+  "Mercury-Saturn": ["Serious talks go well here. Good for planning something real.", "One may feel corrected. Curiosity works better than critique."],
+  "ASC-Mercury": ["It is easy to start talking and keep going.", "Tone can be misheard at first. Clarify early."],
+  "Venus-Venus": ["You enjoy similar things and show care in similar ways.", "You may value different things. Plan some of each."],
+  "Mars-Venus": ["A lively spark. There is a pull between you that keeps things interesting.", "Strong chemistry with some push and pull. Patience helps it stay sweet."],
+  "Jupiter-Venus": ["Fun and generosity: good times tend to find you.", "Treats and yeses can pile up. Enjoy it, within reason."],
+  "Saturn-Venus": ["Affection with staying power. This can grow slowly and well.", "Care can feel measured or delayed. It helps to say it plainly."],
+  "ASC-Venus": ["One of you finds the other easy to be drawn to.", "Charm can hide what you actually want. Be direct."],
+  "Mars-Mars": ["You move at a similar pace and can get a lot done together.", "Tempers and timing can clash. Agree on how to disagree."],
+  "Jupiter-Mars": ["Bold together. Adventures and new projects suit you.", "You may egg each other on. Check the plan twice."],
+  "Mars-Saturn": ["Drive meets discipline, a useful mix for shared goals.", "One pushes while the other brakes. Talk about pace before frustration builds."],
+  "ASC-Mars": ["There is energy from the first meeting. You wake each other up.", "It can start with friction. Give each other a little room."],
+  "ASC-Jupiter": ["One of you may feel encouraged just by being around the other.", "Expectations can run high. Let each other be ordinary too."],
+  "ASC-Saturn": ["A grounding presence: one of you helps the other take things seriously.", "One may feel watched or weighed up. Warmth first."],
+  "ASC-ASC": ["Your ways of meeting the world sit comfortably together.", "You approach new things differently, which takes a little translating."]
+};
+const SYN_AREAS = [
+  { key: "feel", label: () => "Feelings", w: { Moon: 1, Sun: .4 } },
+  { key: "talk", label: () => "Talking", w: { Mercury: 1, ASC: .25 } },
+  { key: "care", label: r => r === "partner" || r === "crush" ? "Affection" : "Warmth", w: { Venus: 1, Jupiter: .3 } },
+  { key: "spark", label: r => r === "partner" || r === "crush" ? "Spark" : "Energy", w: { Mars: 1, ASC: .25 } },
+  { key: "stay", label: () => "Staying power", w: { Saturn: 1, Sun: .4, Moon: .3 } }
+];
+const SYN_WORD = { up: "Flows easily", down: "Takes some care", mixed: "Both ease and friction", even: "Gentle give and take", quiet: "Yours to shape" };
+const EL_BLEND = {
+  same: "same element, so you tend to move at a similar rhythm",
+  feeds: "elements that usually feed each other",
+  stretch: "different elements, so you may stretch each other",
+  contrast: "contrasting elements, which can mean friction or a useful balance"
+};
+function elementBlend(a, b) {
+  if (a === b) return "same";
+  const pair = [a, b].sort().join("-");
+  if (pair === "Air-Fire" || pair === "Earth-Water") return "feeds";
+  if (pair === "Fire-Water" || pair === "Air-Earth") return "contrast";
+  return "stretch";
+}
+
+/* a chart for someone whose birth city may not be known: planets only, at noon */
+const friendChart = f => computeChart(f.place && !f.unknownTime ? f : { date: f.date, time: f.time, unknownTime: true, place: f.place || { tz: "UTC", lat: 0, lon: 0 } });
+
+function synPoints(ch) {
+  const pts = ch.placements.filter(p => SYN_POINTS.includes(p.key)).map(p => ({ key: p.key, lon: p.lon, glyph: p.glyph }));
+  if (ch.asc != null) pts.push({ key: "ASC", lon: ch.asc, glyph: "↑" });
+  return pts;
+}
+function synConjTone(a, b) {
+  const has = k => a === k || b === k;
+  if (has("Saturn")) return -1;
+  if (has("Mars") && !has("Venus") && !has("Jupiter")) return -1;
+  return 1;
+}
+
+function synastry(mine, theirs, meUnknown, themUnknown) {
+  const contacts = [];
+  for (const a of synPoints(mine)) for (const b of synPoints(theirs)) {
+    if (!SYN_PERSONAL.has(a.key) && !SYN_PERSONAL.has(b.key)) continue;
+    const sep = sepAngle(a.lon, b.lon);
+    for (const asp of SYN_ASPECTS) {
+      const orb = Math.abs(sep - asp.angle);
+      if (orb > asp.orb) continue;
+      const tone = asp.key === "conjunction" ? synConjTone(a.key, b.key) : asp.key === "square" || asp.key === "opposition" ? -1 : 1;
+      let strength = (1 - orb / asp.orb * .75) * SYN_WEIGHT[a.key] * SYN_WEIGHT[b.key];
+      // with no birth time the Moon could be up to about 6° either way, so it counts for less
+      if ((a.key === "Moon" && meUnknown) || (b.key === "Moon" && themUnknown)) strength *= .6;
+      const id = [a.key, b.key].sort().join("-"), line = SYN_LINES[id];
+      if (line) contacts.push({ a, b, asp, orb, tone, strength, text: line[tone > 0 ? 0 : 1] });
+    }
+  }
+  contacts.sort((x, y) => y.strength - x.strength);
+  const areas = SYN_AREAS.map(ar => {
+    let pos = 0, neg = 0;
+    contacts.forEach(c => { const w = Math.max(ar.w[c.a.key] || 0, ar.w[c.b.key] || 0); if (!w) return; const v = c.strength * w; if (c.tone > 0) pos += v; else neg += v; });
+    const total = pos + neg;
+    const state = total < .35 ? "quiet" : pos > neg * 1.8 ? "up" : neg > pos * 1.8 ? "down" : pos > .9 && neg > .9 ? "mixed" : "even";
+    return { key: ar.key, label: ar.label, state, word: SYN_WORD[state] };
+  });
+  const sum = t => contacts.filter(c => c.tone === t).slice(0, 8).reduce((s, c) => s + c.strength, 0);
+  const easy = sum(1), hard = sum(-1), share = easy + hard ? easy / (easy + hard) : null;
+  const headline = share == null ? "A quiet sky between you: this one is yours to shape."
+    : share >= .63 ? "Mostly easy going, with plenty to enjoy."
+    : share >= .4 ? "Real spark, with a few things worth talking through."
+    : "A bond that asks for patience and plain talk.";
+  return { contacts, easy: contacts.filter(c => c.tone > 0).slice(0, 4), hard: contacts.filter(c => c.tone < 0).slice(0, 4), areas, headline };
+}
+
+/* the card between you: the decan card at the midpoint of the two Suns (the same whichever way round) */
+function betweenCard(mine, theirs) {
+  const a = mine.placements[0].lon, b = theirs.placements[0].lon, d = norm(b - a);
+  const mid = d <= 180 ? norm(a + d / 2) : norm(b + (360 - d) / 2);
+  return { card: decanCard(mid), lon: mid };
+}
+
 /* ===== Original card art for TarotParrot, drawn as SVG ===== */
 const ART = (() => {
   const INK = "#4a2f17";
@@ -2735,7 +2900,6 @@ const COPY = IS_TOUCH ? {
 };
 
 /* ---------- the sky right now ---------- */
-const SYN = 29.530588853;
 const MOONS = ["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"];
 const MOON_TEXT = [
   "a time for setting intentions and planting seeds",
@@ -2748,13 +2912,10 @@ const MOON_TEXT = [
   "a time for rest before the next cycle begins"
 ];
 function moonInfo(d) {
-  let age = ((d.getTime() - Date.UTC(2000, 0, 6, 18, 14)) / 86400000) % SYN;
-  if (age < 0) age += SYN;
-  const frac = age / SYN, idx = Math.floor(frac * 8 + .5) % 8;
+  const frac = Astronomy.MoonPhase(d) / 360, idx = Math.floor(frac * 8 + .5) % 8;
   return { name: MOONS[idx], idx, frac, illum: (1 - Math.cos(2 * Math.PI * frac)) / 2 };
 }
-const SIGNS = [["Capricorn",1,1],["Aquarius",1,20],["Pisces",2,19],["Aries",3,21],["Taurus",4,20],["Gemini",5,21],["Cancer",6,21],["Leo",7,23],["Virgo",8,23],["Libra",9,23],["Scorpio",10,23],["Sagittarius",11,22],["Capricorn",12,22]];
-function sunSign(d) { const v = (d.getMonth() + 1) * 100 + d.getDate(); let s = "Capricorn"; for (const [n, m, dd] of SIGNS) if (v >= m * 100 + dd) s = n; return s; }
+const sunSign = d => SIGN[Math.floor(norm(Astronomy.SunPosition(d).elon) / 30)].name;
 const RULERS = ["the Sun","the Moon","Mars","Mercury","Jupiter","Venus","Saturn"];
 const weekday = d => d.toLocaleDateString([], { weekday: "long" });
 const timeOf = d => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -2794,6 +2955,8 @@ Object.assign(SPREADS, {
   love: { name: "Love Spread", positions: [
     { t: "You", d: "what you bring to this" }, { t: "Them", d: "what they bring, or the love you're seeking" },
     { t: "The Connection", d: "what flows between you" }, { t: "What's in the Way", d: "the block or the lesson" }, { t: "Where It's Going", d: "where this is heading" }] },
+  connection: { name: "Connection Spread", positions: [
+    { t: "You", d: "what you bring" }, { t: "Them", d: "what they bring" }, { t: "Between You", d: "what flows between you" }, { t: "What Helps", d: "what to tend so it grows" }] },
   career: { name: "Career Spread", positions: [
     { t: "Where You Stand", d: "your work life right now" }, { t: "Your Strength", d: "what you have going for you" },
     { t: "The Obstacle", d: "what's holding you back" }, { t: "Your Next Step", d: "what to do next" }] },
@@ -2809,13 +2972,13 @@ Object.assign(SPREADS, {
     { t: "What to Release", d: "what to let go of" }, { t: "What to Celebrate", d: "what you've achieved" }, { t: "Where to Go Next", d: "the next step forward" }] }
 });
 const SPREAD_INFO = {
-  single: "One card for right now", yesno: "A quick, clear answer", three: "Three cards", love: "Five cards for the heart",
+  single: "One card for right now", yesno: "A quick, clear answer", three: "Three cards", love: "Five cards for the heart", connection: "You and one other person",
   career: "Four cards for your work", decision: "Choosing between two paths", growth: "Pattern, obstacle, action", celtic: "Ten cards, the full story", newmoon: "Shown at the new moon", fullmoon: "Shown at the full moon"
 };
 const LAYOUT = k => ({ single: "single", yesno: "single", three: "three", celtic: "celtic" })[k] || "grid";
 function moonSpreadNow() { const i = moonInfo(new Date()).idx; return [0, 1, 7].includes(i) ? "newmoon" : [3, 4, 5].includes(i) ? "fullmoon" : null; }
 function renderSpreadOpts(selected) {
-  const keys = ["single", "yesno", "three", "love", "career", "decision", "growth", "celtic"];
+  const keys = ["single", "yesno", "three", "love", "connection", "career", "decision", "growth", "celtic"];
   const m = moonSpreadNow(); if (m) keys.splice(1, 0, m);
   if (!keys.includes(selected)) selected = "three";
   $("#spreadOpts").innerHTML = '<legend>Choose a spread</legend>' + keys.map(k => {
@@ -2984,13 +3147,14 @@ function setTab(name) {
 const countView = what => { try { window.umami && window.umami.track(what); } catch (e) {} };
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") countView("left-app"); });
 function go(name) {
+  if (location.hash.startsWith("#friend-")) history.replaceState(null, "", location.pathname + location.search);
   countView("screen-" + name);
   const prev = current; current = name;
   $$(".view").forEach(v => v.classList.toggle("active", v.id === "v-" + name));
   window.scrollTo(0, 0);
   if (prev === "shuffle" && name !== "shuffle") stopMotion();
   setTab(name);
-  ({ home: enterHome, ask: enterAsk, cosmic: enterCosmic, shuffle: enterShuffle, cut: enterCut, pick: enterPick, journal: enterJournal, library: enterLibrary })[name]?.();
+  ({ home: enterHome, ask: enterAsk, cosmic: enterCosmic, friends: enterFriends, shuffle: enterShuffle, cut: enterCut, pick: enterPick, journal: enterJournal, library: enterLibrary })[name]?.();
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
 
@@ -3014,8 +3178,8 @@ function makeDatePicker(pfx, hidden) {
     focus() { m.focus(); }
   };
 }
-function makeTimePicker() {
-  const hh = $("#cTimeH"), mi = $("#cTimeMi"), ap = $("#cTimeAP"), h = $("#cTime");
+function makeTimePicker(pfx) {
+  const hh = $("#" + pfx + "H"), mi = $("#" + pfx + "Mi"), ap = $("#" + pfx + "AP"), h = $("#" + pfx);
   hh.innerHTML = '<option value="">Hour</option>' + Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
   mi.innerHTML = '<option value="">Min</option>' + Array.from({ length: 60 }, (_, i) => `<option value="${i}">${String(i).padStart(2, "0")}</option>`).join("");
   const sync = () => { if (!hh.value || mi.value === "") { h.value = ""; return; } let H = +hh.value % 12; if (ap.value === "PM") H += 12; h.value = `${String(H).padStart(2, "0")}:${String(mi.value).padStart(2, "0")}`; };
@@ -3026,7 +3190,8 @@ function makeTimePicker() {
     disable(v) { [hh, mi, ap].forEach(x => { x.disabled = v; }); }
   };
 }
-const bdayPick = makeDatePicker("bdayS", "bday"), cDatePick = makeDatePicker("cDateS", "cDate"), cTimePick = makeTimePicker();
+const bdayPick = makeDatePicker("bdayS", "bday"), cDatePick = makeDatePicker("cDateS", "cDate"), cTimePick = makeTimePicker("cTime");
+const fDatePick = makeDatePicker("fDateS", "fDate"), fTimePick = makeTimePicker("fTime");
 
 const prefs = store.get("tp.prefs", {});
 let savedBday = prefs.bday || "";
@@ -4040,6 +4205,126 @@ function placeFromHash() {
 }
 window.addEventListener("popstate", placeFromHash);
 
+/* ---------- Friends: saved on this device only ---------- */
+const FKEY = "tp.friends.v1";
+const friends = () => { const l = store.get(FKEY, []); return Array.isArray(l) ? l : []; };
+const RELATIONS = { friend: "Friend", partner: "Partner", crush: "Crush", family: "Family", work: "Coworker", other: "Someone else" };
+let friendOpen = null, friendEditing = null, friendAdding = false;
+const signTag = i => `${SIGN[i].glyph} ${SIGN[i].name}`;
+
+function enterFriends() { friendOpen = null; friendEditing = null; friendAdding = false; renderFriends(); }
+function showFriendForm(f) {
+  friendEditing = f || null; friendAdding = true; friendOpen = null;
+  renderFriends();
+  $("#fName").value = f ? f.name : ""; $("#fRel").value = f ? f.rel : "friend";
+  fDatePick.set(f ? f.date : ""); fTimePick.set(f && !f.unknownTime ? f.time : "");
+  $("#fNoTime").checked = !!(f && f.unknownTime); fTimePick.disable($("#fNoTime").checked);
+  $("#fPlace").value = f && f.place ? f.place.label : ""; $("#fErr").textContent = "";
+  $("#friendForm").scrollIntoView({ block: "start" }); $("#fName").focus();
+}
+function renderFriends() {
+  const list = friends(), me = cosmicProfile(), f = friendOpen && list.find(x => x.id === friendOpen);
+  const formOpen = !f && (friendAdding || !list.length);
+  $("#friendsHero").hidden = !!f;
+  $("#friendForm").hidden = !formOpen;
+  $("#fCancel").hidden = !list.length;
+  $("#friendDetail").hidden = !f;
+  $("#friendList").hidden = !!f || formOpen;
+  if (f) { renderFriendDetail(f, me); return; }
+  $("#friendDetail").innerHTML = "";
+  let mine = null; if (me) try { mine = computeChart(me); } catch (e) { /* bad saved data */ }
+  const setup = me ? "" : `<div class="panel setup"><h3>Start with your chart</h3><p>Compatibility compares two charts, so add your own birth details first. It takes about a minute and stays on this device.</p><div class="row left"><button class="btn primary small" type="button" data-go="cosmic">Set up my chart</button></div></div>`;
+  $("#friendList").innerHTML = setup + `<ul class="friends">${list.map(x => {
+    let sub = "", line = "";
+    try { const ch = friendChart(x); sub = `${signTag(ch.placements[0].sign)} sun`; if (mine) line = synastry(mine, ch, me.unknownTime, x.unknownTime).headline; } catch (e) { /* bad saved data */ }
+    return `<li><button type="button" class="panel friend" data-friend="${esc(x.id)}"><span class="fname">${esc(x.name)}</span><span class="fmeta">${RELATIONS[x.rel] || "Friend"} · ${sub}</span>${line ? `<span class="fline">${esc(line)}</span>` : ""}<span class="fgo" aria-hidden="true">›</span></button></li>`;
+  }).join("")}</ul><div class="row left"><button class="btn primary small" type="button" id="fAdd">Add someone</button></div><p class="hint">Saved on this device only. Clearing your browser removes them.</p>`;
+}
+function renderFriendDetail(f, me) {
+  const el = $("#friendDetail"), name = esc(f.name), back = `<div class="row left"><button class="btn ghost small" type="button" data-fback>‹ All friends</button></div>`;
+  const actions = `<div class="row"><button class="btn ghost small" type="button" id="fEdit">Edit details</button><button class="btn ghost small" type="button" id="fDelete">Remove ${name}</button></div>`;
+  let theirs, mine;
+  try { theirs = friendChart(f); mine = me ? computeChart(me) : null; } catch (e) { el.innerHTML = back + `<p class="panel">Those birth details couldn't be read. Edit and save them again.</p>` + actions; return; }
+  const big = (ch, who, unknown) => {
+    const P = ch.placements, moon = P[1];
+    return `<div class="panel pair"><p class="vlabel">${who}</p><p>☉︎ ${signTag(P[0].sign)}</p><p>☽︎ ${signTag(moon.sign)}${moon.uncertain ? " (or " + SIGN[moon.uncertain.find(s => s !== moon.sign)].name + ")" : ""}</p><p>${ch.asc != null ? "↑ " + signTag(ch.ascSign) : `<span class="hint">${unknown ? "Rising sign needs a birth time" : "Rising sign needs a birth city"}</span>`}</p></div>`;
+  };
+  if (!mine) {
+    el.innerHTML = back + `<h2>You and ${name}</h2><div class="panel setup"><h3>Add your chart to compare</h3><p>${name} is saved. Add your own birth details to see how the two of you line up.</p><div class="row left"><button class="btn primary small" type="button" data-go="cosmic">Set up my chart</button></div></div><div class="pairs">${big(theirs, name, f.unknownTime)}</div>` + actions;
+    return;
+  }
+  const s = synastry(mine, theirs, me.unknownTime, f.unknownTime), between = betweenCard(mine, theirs);
+  const blend = [["Sun", 0, "Core selves"], ["Moon", 1, "Emotional needs"], ["Venus", 3, "Ways of caring"], ["Mars", 4, "Drive and temper"]].map(([k, i, what]) => {
+    const a = SIGN[mine.placements[i].sign], b = SIGN[theirs.placements[i].sign];
+    return `<li><b>${what}</b><span>You: ${a.name} ${k} · ${name}: ${b.name} ${k}</span><span class="hint">${a.element} and ${b.element}: ${EL_BLEND[elementBlend(a.element, b.element)]}.</span></li>`;
+  }).join("");
+  const item = c => `<article class="transit t-${c.tone > 0 ? "easy" : "hard"}"><p class="tglyph" aria-hidden="true">${c.a.glyph} ${c.asp.glyph} ${c.b.glyph}</p><div><h3>Your ${c.a.key === "ASC" ? "rising sign" : c.a.key} ${c.asp.word} ${name}'s ${c.b.key === "ASC" ? "rising sign" : c.b.key}</h3><p>${esc(c.text)}</p><p class="hint">${c.asp.key}, ${c.orb.toFixed(1)}° from exact</p></div></article>`;
+  const rough = me.unknownTime || f.unknownTime;
+  el.innerHTML = `${back}
+<div><p class="eyebrow">${RELATIONS[f.rel] || "Friend"} · two charts side by side</p><h2>You and ${name}</h2></div>
+<p class="friend-head">${esc(s.headline)}</p>
+<div class="pairs">${big(mine, "You", me.unknownTime)}${big(theirs, name, f.unknownTime)}</div>
+<div class="panel areas syn"><p class="vlabel">At a glance</p>${s.areas.map(a => `<div class="area"><span class="area-k">${a.label(f.rel)}</span><span class="meter m-${a.state === "up" ? "up" : a.state === "down" ? "down" : "even"}" aria-hidden="true"><i></i><i></i><i></i></span><span class="area-w">${a.word}</span></div>`).join("")}</div>
+${s.easy.length ? `<div class="panel transits"><p class="vlabel">Where you click</p>${s.easy.map(item).join("")}</div>` : ""}
+${s.hard.length ? `<div class="panel transits"><p class="vlabel">Where you may rub</p>${s.hard.map(item).join("")}</div>` : ""}
+<div class="panel"><p class="vlabel">How your signs blend</p><ul class="blend">${blend}</ul></div>
+<div class="panel between"><button type="button" class="between-card" id="fCard" aria-label="Open ${esc(between.card.name)}"><span class="libface">${ART.face(between.card)}</span></button><div><p class="vlabel">The card between you</p><h3>${esc(between.card.name)}</h3><p>${esc(between.card.upM)}</p><p class="hint">Drawn from the point halfway between your two Suns, so it stays the same for the two of you.</p></div></div>
+<div class="row"><button class="btn primary" type="button" id="fSpread">Pull a connection spread</button></div>
+<p class="symbolic">${rough ? "A birth time is missing, so read the Moon and rising sign loosely. " : ""}No chart can say whether two people will work. Use this to reflect and to start a conversation.</p>
+<p class="hint center-t"><a href="compatibility.html">How compatibility is read</a></p>
+${actions}`;
+  $("#fCard").addEventListener("click", () => openViewer([{ id: between.card.id, both: true }], 0));
+}
+function openFriend(id) {
+  friendOpen = id; friendAdding = false;
+  if (location.hash !== "#friend-" + id) history.pushState(null, "", "#friend-" + id);
+  renderFriends(); window.scrollTo(0, 0); countView("compatibility-viewed");
+}
+function closeFriend() { if (location.hash.startsWith("#friend-")) history.replaceState(null, "", location.pathname + location.search); friendOpen = null; renderFriends(); window.scrollTo(0, 0); }
+// back and forward move between the list and each comparison
+window.addEventListener("popstate", () => {
+  if (current !== "friends") return;
+  friendOpen = location.hash.startsWith("#friend-") ? location.hash.slice(8) : null; friendAdding = false; friendEditing = null;
+  renderFriends(); window.scrollTo(0, 0);
+});
+$("#fNoTime").addEventListener("change", e => fTimePick.disable(e.target.checked));
+$("#fCancel").addEventListener("click", () => { friendAdding = false; friendEditing = null; renderFriends(); window.scrollTo(0, 0); });
+$("#friendForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const err = m => { $("#fErr").textContent = m; };
+  const name = $("#fName").value.trim(), date = fDatePick.get(), unknownTime = $("#fNoTime").checked, time = fTimePick.get(), text = $("#fPlace").value.trim();
+  if (!name) { $("#fName").focus(); return err("Add their name or a nickname."); }
+  if (!date) return err("Add their birth date.");
+  if (new Date(date) > new Date()) return err("That birth date is in the future. Check the year.");
+  if (+date.slice(0, 4) < 1900) return err("Charts here work for birth dates from 1900 onward.");
+  if (!unknownTime && !time) return err("Add their birth time, or tick “I don't know their birth time”.");
+  const c = text ? findCity(text) : null;
+  if (text && !c) return err("That city isn't on the list. Pick the nearest big city, or leave it blank.");
+  if (!c && !unknownTime) return err("Add their birth city so the time can be placed, or tick “I don't know their birth time”.");
+  const entry = { id: friendEditing ? friendEditing.id : Date.now().toString(36), name, rel: $("#fRel").value, date, time: unknownTime ? "" : time, unknownTime, place: c ? { label: c.label, lat: c.lat, lon: c.lon, tz: c.tz } : null };
+  const list = friends(), at = list.findIndex(x => x.id === entry.id);
+  if (at >= 0) list[at] = entry; else list.push(entry);
+  if (!store.set(FKEY, list)) return err("This browser wouldn't save that. Check that private browsing is off.");
+  if (at < 0) countView("friend-added");
+  friendEditing = null; friendAdding = false; err("");
+  Sound.chime(true); Haptic.buzz([12, 50, 18]);
+  openFriend(entry.id);
+});
+$("#v-friends").addEventListener("click", e => {
+  const b = e.target.closest("[data-friend]"); if (b) { openFriend(b.dataset.friend); return; }
+  if (e.target.closest("[data-fback]")) { closeFriend(); return; }
+  if (e.target.closest("#fAdd")) { showFriendForm(null); return; }
+  const f = friendOpen && friends().find(x => x.id === friendOpen);
+  if (!f) return;
+  if (e.target.closest("#fEdit")) { showFriendForm(f); return; }
+  if (e.target.closest("#fSpread")) { go("ask"); renderSpreadOpts("connection"); $("#q").value = `What helps my connection with ${f.name}?`; $("#q").focus(); return; }
+  const d = e.target.closest("#fDelete");
+  if (d) {
+    if (!d.classList.contains("armed")) { d.classList.add("armed"); d.textContent = "Tap again to remove"; setTimeout(() => { d.classList.remove("armed"); d.textContent = "Remove " + f.name; }, 3000); return; }
+    store.set(FKEY, friends().filter(x => x.id !== f.id)); toast("Removed"); closeFriend();
+  }
+});
+
 /* ---------- Today: your daily horoscope ---------- */
 function renderToday() {
   const now = new Date(), p = cosmicProfile(), el = $("#horoscope");
@@ -4241,6 +4526,8 @@ $("#installBtn").textContent = COPY.install;
 updateJCount();
 setTab("home");
 enterHome();
+// links from the website can open a tab directly
+if (location.hash === "#friends") go("friends"); else if (location.hash === "#chart") go("cosmic"); else if (location.hash.startsWith("#friend-")) history.replaceState(null, "", location.pathname + location.search);
 if (location.hash.startsWith("#placement-")) placeFromHash();
 })();
 
