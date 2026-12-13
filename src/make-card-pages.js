@@ -56,7 +56,7 @@ const head = (title, desc, url, extra = "") => `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600&family=IM+Fell+English&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
 <style>${CSS}</style>
-<script defer src="https://cloud.umami.is/script.js" data-website-id="8f2c6503-a3b6-4358-bc12-5c25381f39a4" data-domains="amarisct.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="8f2c6503-a3b6-4358-bc12-5c25381f39a4" data-domains="amarisct.github.io" data-exclude-search="true" data-exclude-hash="true" data-tag="tarotparrot"></script>
 ${extra}</head><body><main>`;
 const foot = rel => `<footer class="foot"><a href="${rel}">TarotParrot</a> · A little birdie told me. · an <a href="https://amarisct.github.io/Amaris/">amaris ct</a> project · <a href="${rel}privacy.html">Privacy</a></footer></main></body></html>\n`;
 
