@@ -25,6 +25,22 @@ Ground rules: soft, symbolic language; never promise that a chart or card predic
 | Sun Dec 27 | LinkedIn | Year ahead update |
 | Mon Dec 28 | TikTok / Pinterest | "One card for 2027" |
 
+## Drafts: week of Dec 20
+
+### LinkedIn
+> This week on TarotParrot 🦜
+>
+> You can now turn a birth chart comparison into an image for your story, and send a friend an invite to try it with you.
+>
+> Their name stays off the image unless you switch it on, and the invite link carries no names or birthdays at all.
+>
+> Try it: https://amarisct.github.io/TarotParot/
+
+### TikTok / Instagram Reels
+1. **"Send this to your friend."** Screen record: Friends > Share our match. Text: "apparently we take some care". Caption: "tag who you're checking"
+2. **"I sent him the link."** Screen record: tap Invite, cut to the message landing. Text: "let's see if we survive this". Caption: "free, no account"
+3. **"The card between us."** Hold on the card in the share image. Caption: "drop your card in the comments"
+
 ## Drafts: week of Dec 13
 
 ### LinkedIn
