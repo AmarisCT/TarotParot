@@ -23,7 +23,24 @@ Ground rules: soft, symbolic language; never promise that a chart or card predic
 | Mon Dec 21 | TikTok / Reels | Capricorn season begins: one card for your next goal |
 | Wed Dec 23 | Instagram | Full moon spread (full moon is Dec 24, UTC) |
 | Sun Dec 27 | LinkedIn | Year ahead update |
+| Tue Dec 22 | Pinterest | Zodiac sign pins linking to `signs/` (one per sign, a few per week) |
 | Mon Dec 28 | TikTok / Pinterest | "One card for 2027" |
+
+## Drafts: week of Dec 20
+
+### LinkedIn
+> This week on TarotParrot 🦜
+>
+> You can now turn a birth chart comparison into an image for your story, and send a friend an invite to try it with you.
+>
+> Their name stays off the image unless you switch it on, and the invite link carries no names or birthdays at all.
+>
+> Try it: https://amarisct.github.io/TarotParot/
+
+### TikTok / Instagram Reels
+1. **"Send this to your friend."** Screen record: Friends > Share our match. Text: "the card between us". Caption: "tag who you're checking"
+2. **"I sent him the link."** Screen record: tap Invite, cut to the message landing. Text: "sent. now we wait". Caption: "free, no account. Symbolic fun, not a verdict."
+3. **"The card between us."** Hold on the card in the share image. Caption: "drop your card in the comments"
 
 ## Drafts: week of Dec 13
 

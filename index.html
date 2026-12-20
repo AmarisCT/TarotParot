@@ -874,6 +874,7 @@ a.prow:hover, a.prow:focus-visible { background: rgba(217, 180, 94, .1); }
       <h2 id="h-friends">Your people, written in the stars</h2>
       <p class="instr">Add someone's birth details to see how your two charts line up: where you click, where you may rub, and the card between you.</p>
     </div>
+    <p class="panel" id="inviteNote" hidden>Someone wants to know how your charts line up. Add their birth details below, then your own under Chart. Everything stays on your phone.</p>
     <form class="panel cosmic-form" id="friendForm" autocomplete="off" hidden>
       <div class="field"><label for="fName">Their name</label><input type="text" id="fName" maxlength="30" placeholder="A name or nickname"></div>
       <div class="field"><label for="fRel">Who are they to you?</label><select id="fRel"><option value="friend">Friend</option><option value="partner">Partner</option><option value="crush">Crush</option><option value="family">Family</option><option value="work">Coworker</option><option value="other">Someone else</option></select></div>
@@ -4142,12 +4143,44 @@ async function shareImage(r, withQ) {
   c.fillStyle = "#f6e0a0"; c.font = "34px 'IM Fell English SC', Georgia, serif"; c.fillText("amarisct.github.io/TarotParot", W / 2, H - 90);
   return new Promise(res => cv.toBlob(res, "image/png"));
 }
-let shareBlob = null, shareURL = "";
+async function matchImage(f, withName) {
+  const me = cosmicProfile(), mine = computeChart(me), theirs = friendChart(f);
+  const s = synastry(mine, theirs, me.unknownTime, f.unknownTime), k = betweenCard(mine, theirs).card;
+  const W = 1080, H = 1920, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  try { await Promise.all(["48px 'IM Fell English'", "italic 48px 'IM Fell English'", "48px 'IM Fell English SC'", "36px 'EB Garamond'"].map(x => document.fonts.load(x))); } catch (e) { /* fallback fonts */ }
+  c.fillStyle = "#4a2330"; c.fillRect(0, 0, W, H);
+  const cols = ["#7f2638", "#c2602e", "#d9a843", "#7a8a38", "#6f93ae", "#3d4c84", "#75497e", "#e08c70", "#66947f"];
+  let sd = 4721; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  c.filter = "blur(70px)";
+  for (let i = 0; i < 30; i++) { c.globalAlpha = .5 + rnd() * .4; c.fillStyle = cols[i % cols.length]; c.beginPath(); c.ellipse(rnd() * W, rnd() * H, 180 + rnd() * 260, 160 + rnd() * 240, rnd() * 3, 0, 7); c.fill(); }
+  c.filter = "none"; c.globalAlpha = 1; c.fillStyle = "rgba(25,8,14,.5)"; c.fillRect(0, 0, W, H);
+  c.textAlign = "center"; c.shadowColor = "rgba(20,6,10,.7)"; c.shadowBlur = 18;
+  c.fillStyle = "#f6e0a0"; c.font = "92px 'IM Fell English', Georgia, serif"; c.fillText("TarotParrot", W / 2, 170);
+  c.fillStyle = "#fbf3e2"; c.font = "68px 'IM Fell English', Georgia, serif";
+  let y = wrapText(c, withName ? `Me and ${f.name}` : "Me and my person", W / 2, 310, 920, 76, 2);
+  c.font = "italic 46px 'IM Fell English', Georgia, serif"; y = wrapText(c, s.headline, W / 2, y + 20, 880, 58, 3);
+  y += 30;
+  for (const ar of s.areas) {
+    c.font = "38px 'IM Fell English SC', Georgia, serif"; c.fillStyle = "#f6e0a0"; c.textAlign = "left"; c.fillText(ar.label(f.rel), 110, y);
+    c.font = "38px 'EB Garamond', Georgia, serif"; c.fillStyle = "#f3e8cf"; c.textAlign = "right"; c.fillText(ar.word, W - 110, y);
+    y += 68;
+  }
+  c.textAlign = "center";
+  c.fillStyle = "#f6e0a0"; c.font = "40px 'IM Fell English SC', Georgia, serif"; c.fillText("The card between us", W / 2, y + 45);
+  const top = y + 80, ch = Math.min(620, H - 270 - top), cw = ch * 300 / 520;
+  const u = await rasterize(ART.face(k), 600, 1040);
+  const im = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = u; });
+  if (im) c.drawImage(im, (W - cw) / 2, top, cw, ch);
+  c.fillStyle = "#fbf3e2"; c.font = "52px 'IM Fell English', Georgia, serif"; c.fillText(k.name, W / 2, top + ch + 70);
+  c.fillStyle = "#f6e0a0"; c.font = "34px 'IM Fell English SC', Georgia, serif"; c.fillText("amarisct.github.io/TarotParot", W / 2, H - 70);
+  return new Promise(res => cv.toBlob(res, "image/png"));
+}
+let shareBlob = null, shareURL = "", shareFriend = null;
 async function openShare() {
-  if (!S.reading) return;
-  $("#shareImg").removeAttribute("src"); $("#shareStatus").textContent = "Painting your reading…";
+  if (!shareFriend && !S.reading) return;
+  $("#shareImg").removeAttribute("src"); $("#shareStatus").textContent = shareFriend ? "Painting your match…" : "Painting your reading…";
   $("#shareView").hidden = false; document.body.classList.add("modal-open");
-  shareBlob = await shareImage(S.reading, $("#shareQ").checked);
+  shareBlob = shareFriend ? await matchImage(shareFriend, $("#shareQ").checked) : await shareImage(S.reading, $("#shareQ").checked);
   if (shareURL) URL.revokeObjectURL(shareURL);
   shareURL = URL.createObjectURL(shareBlob); $("#shareImg").src = shareURL;
   const file = new File([shareBlob], "tarotparrot-reading.png", { type: "image/png" });
@@ -4157,7 +4190,23 @@ async function openShare() {
   Sound.chime(true);
 }
 function closeShare() { $("#shareView").hidden = true; document.body.classList.remove("modal-open"); }
-$("#shareBtn").addEventListener("click", () => { $("#shareQ").checked = false; $("#shareQRow").hidden = !S.reading.question; openShare(); });
+function shareLabels(text) {
+  $("#shareQRow").lastChild.textContent = shareFriend ? " Show their name on the image" : " Show my question on the image";
+  $("#shareView .vcount").textContent = text; $("#shareView").setAttribute("aria-label", text);
+}
+function openMatchShare(f) {
+  shareFriend = f; $("#shareQ").checked = false; $("#shareQRow").hidden = false;
+  shareLabels("Share your match"); countView("compatibility-shared"); openShare();
+}
+async function inviteFriend() {
+  const url = "https://amarisct.github.io/TarotParot/#invite";
+  countView("invite-sent");
+  try {
+    if (navigator.share) { await navigator.share({ title: "TarotParrot", text: "See how our birth charts line up 🦜", url }); return; }
+    await navigator.clipboard.writeText(url); toast("Invite link copied");
+  } catch (e) { if (!e || e.name !== "AbortError") toast(url); }
+}
+$("#shareBtn").addEventListener("click", () => { shareFriend = null; shareLabels("Share your reading"); $("#shareQ").checked = false; $("#shareQRow").hidden = !S.reading.question; openShare(); });
 $("#shareQ").addEventListener("change", openShare);
 $("#shareClose").addEventListener("click", closeShare);
 $("#shareView").addEventListener("click", e => { if (e.target.id === "shareView") closeShare(); });
@@ -4269,10 +4318,12 @@ ${s.easy.length ? `<div class="panel transits"><p class="vlabel">Where you click
 ${s.hard.length ? `<div class="panel transits"><p class="vlabel">Where you may rub</p>${s.hard.map(item).join("")}</div>` : ""}
 <div class="panel"><p class="vlabel">How your signs blend</p><ul class="blend">${blend}</ul></div>
 <div class="panel between"><button type="button" class="between-card" id="fCard" aria-label="Open ${esc(between.card.name)}"><span class="libface">${ART.face(between.card)}</span></button><div><p class="vlabel">The card between you</p><h3>${esc(between.card.name)}</h3><p>${esc(between.card.upM)}</p><p class="hint">Drawn from the point halfway between your two Suns, so it stays the same for the two of you.</p></div></div>
-<div class="row"><button class="btn primary" type="button" id="fSpread">Pull a connection spread</button></div>
+<div class="row"><button class="btn primary" type="button" id="fSpread">Pull a connection spread</button><button class="btn ghost" type="button" id="fShare">Share our match</button><button class="btn ghost" type="button" id="fInvite">Invite ${name}</button></div>
 <p class="symbolic">${rough ? "A birth time is missing, so read the Moon and rising sign loosely. " : ""}No chart can say whether two people will work. Use this to reflect and to start a conversation.</p>
 <p class="hint center-t"><a href="compatibility.html">How compatibility is read</a></p>
 ${actions}`;
+  $("#fShare").addEventListener("click", () => openMatchShare(f));
+  $("#fInvite").addEventListener("click", inviteFriend);
   $("#fCard").addEventListener("click", () => openViewer([{ id: between.card.id, both: true }], 0));
 }
 function openFriend(id) {
@@ -4527,7 +4578,11 @@ updateJCount();
 setTab("home");
 enterHome();
 // links from the website can open a tab directly
-if (location.hash === "#friends") go("friends"); else if (location.hash === "#chart") go("cosmic"); else if (location.hash.startsWith("#friend-")) history.replaceState(null, "", location.pathname + location.search);
+if (location.hash === "#invite") {
+  history.replaceState(null, "", location.pathname + location.search);
+  go("friends"); showFriendForm(null); $("#inviteNote").hidden = false; countView("invite-opened");
+}
+else if (location.hash === "#friends") go("friends"); else if (location.hash === "#chart") go("cosmic"); else if (location.hash.startsWith("#friend-")) history.replaceState(null, "", location.pathname + location.search);
 if (location.hash.startsWith("#placement-")) placeFromHash();
 })();
 

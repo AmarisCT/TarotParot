@@ -98,7 +98,7 @@ DECK.forEach((k, i) => {
 const groups = [["Major Arcana", DECK.filter(k => k.arcana === "major")], ...["wands", "cups", "swords", "pentacles"].map(s => [SUITS[s].name, DECK.filter(k => k.suit === s)])];
 fs.writeFileSync(path.join(OUT, "cards", "index.html"), head("Tarot Card Meanings: All 78 Cards | TarotParrot", "Every tarot card's meaning, upright and reversed, with what it means for love, work and money. Original watercolor cards from TarotParrot.", SITE + "cards/", `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CollectionPage", name: "Tarot card meanings", url: SITE + "cards/", mainEntity: { "@type": "ItemList", numberOfItems: DECK.length, itemListElement: DECK.map((k, n) => ({ "@type": "ListItem", position: n + 1, name: k.name, url: `${SITE}cards/${slug(k)}/` })) } })}</script>`) + `
 <header class="top"><a class="brand" href="../">TarotParrot</a><p class="crumbs" style="margin:0">A little birdie told me.</p></header>
-<h1>Tarot card meanings</h1><p class="lede">All 78 cards, upright and reversed, with what each means for love, work, money and more. Tap a card to read it in full, or <a href="../">ask TarotParrot a question</a>. Curious about two people instead? See <a href="../compatibility.html">birth chart compatibility</a>.</p>
+<h1>Tarot card meanings</h1><p class="lede">All 78 cards, upright and reversed, with what each means for love, work, money and more. Tap a card to read it in full, or <a href="../">ask TarotParrot a question</a>. Curious about two people instead? See <a href="../compatibility.html">birth chart compatibility</a>, or browse the <a href="../signs/">12 zodiac signs</a>.</p>
 ${groups.map(([g, ks]) => `<section class="panel"><h2>${g}</h2><ul class="grid">${ks.map(k => `<li><a href="${slug(k)}/"><span class="card">${ART.face(k)}</span>${esc(k.name)}</a></li>`).join("")}</ul></section>`).join("")}
 ` + foot("../"));
 /* a plain guide to what the Friends tab compares */
@@ -137,6 +137,39 @@ ${groups.map(([g, ks]) => `<section class="panel"><h2>${g}</h2><ul class="grid">
 <p>Want a second angle? <a href="cards/">Read the tarot card meanings</a>, including <a href="cards/the-lovers/">The Lovers</a> and <a href="cards/two-of-cups/">Two of Cups</a>.</p>
 ` + foot("./");
   fs.writeFileSync(path.join(OUT, "compatibility.html"), html);
+}
+/* one page per sign */
+{
+  const { ZODIAC } = new Function(fs.readFileSync(path.join(SRC, "cosmic.js"), "utf8") + "; return { ZODIAC };")();
+  const DATES = ["March 21 to April 19","April 20 to May 20","May 21 to June 20","June 21 to July 22","July 23 to August 22","August 23 to September 22","September 23 to October 22","October 23 to November 21","November 22 to December 21","December 22 to January 19","January 20 to February 18","February 19 to March 20"];
+  const dir = path.join(OUT, "signs"); fs.mkdirSync(dir, { recursive: true });
+  const top = here => `<header class="top"><a class="brand" href="${here ? "../../" : "../"}">TarotParrot</a><nav class="crumbs" aria-label="Breadcrumb">${here ? `<a href="../">All 12 signs</a> › ${here}` : "A little birdie told me."}</nav></header>`;
+  urls.push(SITE + "signs/");
+  ZODIAC.forEach((z, i) => {
+    const [name, glyph, element, modality, ruler, core, need, seen, major] = z, s = name.toLowerCase(), url = `${SITE}signs/${s}/`;
+    const k = DECK.find(c => c.arcana === "major" && c.num === major);
+    const same = ZODIAC.filter(o => o !== z && o[2] === element).map(o => `<a href="../${o[0].toLowerCase()}/">${o[0]}</a>`).join(" and ");
+    fs.mkdirSync(path.join(dir, s), { recursive: true });
+    fs.writeFileSync(path.join(dir, s, "index.html"), head(`${name} Sign: Dates, Traits and Tarot Card | TarotParrot`, `${name} (${DATES[i]}): a ${element.toLowerCase()} sign ruled by ${ruler}. Personality, emotional needs, first impressions and its tarot card, ${k.name}.`, url) + `
+${top(name)}
+<section class="hero"><div class="card">${ART.face(k)}</div><div style="display:flex;flex-direction:column;gap:14px">
+<p class="crumbs" style="margin:0;color:var(--gold-hi)">${DATES[i]}</p><h1>${name} ${glyph}&#xFE0E;</h1>
+<ul class="chips"><li>${element}</li><li>${modality}</li><li>Ruled by ${esc(ruler)}</li></ul>
+<p class="lede">Dates can shift by a day depending on the year. TarotParrot works yours out from your birth date.</p>
+<p style="margin:0"><a class="cta" href="../../#chart">See your whole chart</a></p></div></section>
+<section class="panel"><h2>${name} Sun: who you are</h2><p>With the Sun in ${name}, you may be ${esc(core)}.</p></section>
+<section class="panel"><h2>${name} Moon: what you need</h2><p>With the Moon in ${name}, what helps you feel like yourself is ${esc(need)}.</p></section>
+<section class="panel"><h2>${name} rising: how you come across</h2><p>With ${name} rising, people may first find you ${esc(seen)}.</p></section>
+<section class="panel"><h2>The ${name} tarot card: ${esc(k.name)}</h2><p>${esc(k.upM)}</p><p><a href="../../cards/${slug(k)}/">Read the full meaning of ${esc(k.name)}</a></p></section>
+<section class="panel"><h2>${name} and other signs</h2><p>${name} shares the element of ${element} with ${same}. A Sun sign is only one piece, so to compare two people properly, <a href="../../#friends">put your charts side by side</a> or read <a href="../../compatibility.html">how compatibility works</a>.</p></section>
+` + foot("../../"));
+    urls.push(url);
+  });
+  fs.writeFileSync(path.join(dir, "index.html"), head("The 12 Zodiac Signs: Dates, Traits and Tarot Cards | TarotParrot", "All 12 zodiac signs with dates, elements, ruling planets, personality and the tarot card linked to each.", SITE + "signs/") + `
+${top()}
+<h1>The 12 zodiac signs</h1><p class="lede">Dates, traits and the tarot card that goes with each one.</p>
+<section class="panel"><table><tbody>${ZODIAC.map((z, i) => `<tr><th scope="row"><a href="${z[0].toLowerCase()}/">${z[0]}</a></th><td>${DATES[i]}</td><td>${z[2]}</td></tr>`).join("")}</tbody></table></section>
+` + foot("../"));
 }
 /* lastmod is only as useful as it is true: the day a page last changed, not the day of the build */
 const { execFileSync } = require("child_process");
