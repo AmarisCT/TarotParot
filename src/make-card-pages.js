@@ -98,7 +98,7 @@ DECK.forEach((k, i) => {
 const groups = [["Major Arcana", DECK.filter(k => k.arcana === "major")], ...["wands", "cups", "swords", "pentacles"].map(s => [SUITS[s].name, DECK.filter(k => k.suit === s)])];
 fs.writeFileSync(path.join(OUT, "cards", "index.html"), head("Tarot Card Meanings: All 78 Cards | TarotParrot", "Every tarot card's meaning, upright and reversed, with what it means for love, work and money. Original watercolor cards from TarotParrot.", SITE + "cards/", `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "CollectionPage", name: "Tarot card meanings", url: SITE + "cards/", mainEntity: { "@type": "ItemList", numberOfItems: DECK.length, itemListElement: DECK.map((k, n) => ({ "@type": "ListItem", position: n + 1, name: k.name, url: `${SITE}cards/${slug(k)}/` })) } })}</script>`) + `
 <header class="top"><a class="brand" href="../">TarotParrot</a><p class="crumbs" style="margin:0">A little birdie told me.</p></header>
-<h1>Tarot card meanings</h1><p class="lede">All 78 cards, upright and reversed, with what each means for love, work, money and more. Tap a card to read it in full, or <a href="../">ask TarotParrot a question</a>. Curious about two people instead? See <a href="../compatibility.html">birth chart compatibility</a>, or browse the <a href="../signs/">12 zodiac signs</a>.</p>
+<h1>Tarot card meanings</h1><p class="lede">All 78 cards, upright and reversed, with what each means for love, work, money and more. Tap a card to read it in full, or <a href="../">ask TarotParrot a question</a>. Curious about two people instead? See <a href="../compatibility.html">birth chart compatibility</a>, browse the <a href="../signs/">12 zodiac signs</a>, or see the <a href="../year-ahead-2027.html">2027 astrology calendar</a>.</p>
 ${groups.map(([g, ks]) => `<section class="panel"><h2>${g}</h2><ul class="grid">${ks.map(k => `<li><a href="${slug(k)}/"><span class="card">${ART.face(k)}</span>${esc(k.name)}</a></li>`).join("")}</ul></section>`).join("")}
 ` + foot("../"));
 /* a plain guide to what the Friends tab compares */
@@ -138,6 +138,53 @@ ${groups.map(([g, ks]) => `<section class="panel"><h2>${g}</h2><ul class="grid">
 ` + foot("./");
   fs.writeFileSync(path.join(OUT, "compatibility.html"), html);
 }
+
+/* the sky calendar for the year ahead: worked out with the same astronomy data as the app */
+{
+  const YEAR = 2027;
+  const SKYCODE = ["vendor/astronomy.browser.min.js", "deck.js", "question.js", "cosmic.js", "today.js", "year.js"].map(f => fs.readFileSync(path.join(SRC, f), "utf8")).join("\n");
+  const { yearSky, SIGN, MONTH_NAMES, PLANETS } = new Function(SKYCODE + "; return { yearSky, SIGN, MONTH_NAMES, PLANETS };")();
+  const sky = yearSky(YEAR), G = Object.fromEntries(PLANETS.map(p => [p.key, p.glyph]));
+  const day = d => d.toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric" });
+  const dshort = d => d.toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+  const sg = i => `${SIGN[i].glyph} ${SIGN[i].name}`;
+  const url = SITE + `year-ahead-${YEAR}.html`;
+  const title = `${YEAR} Astrology Calendar: Eclipses, Mercury Retrograde and Moons | TarotParrot`;
+  const retro = sky.retros.filter(r => r.key === "Mercury" && r.to);
+  const mars = sky.retros.find(r => r.key === "Mars" && r.to);
+  const desc = `The ${YEAR} sky in one place: ${retro.length} Mercury retrogrades (${retro.map(r => dshort(r.from) + " to " + dshort(r.to)).join(", ")}), ${sky.eclipses.length} eclipses and every new and full moon, with what each tends to mean.`;
+  const EC = { annular: "annular", total: "total", penumbral: "penumbral", partial: "partial", hybrid: "hybrid" };
+  const ecWords = e => e.kind === "solar" ? `${EC[e.detail] || e.detail} solar eclipse` : `${EC[e.detail] || e.detail} lunar eclipse`;
+  const mercMeaning = [
+    "A time to review: re-read, back up, confirm plans and finish old business before starting new things.",
+    "Messages and travel plans may need extra room. Old contacts and unfinished projects often resurface.",
+    "A chance to revise before the year closes: tidy loose ends and choose what you carry forward."
+  ];
+  const ld = { "@context": "https://schema.org", "@type": "Article", headline: `${YEAR} astrology calendar: eclipses, Mercury retrograde and moons`, description: desc, url, image: `${SITE}og-image.jpg`, datePublished: "2026-12-27", publisher: { "@type": "Organization", name: "TarotParrot" } };
+  const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["TarotParrot", SITE], [`${YEAR} astrology calendar`, url]].map(([name, item], n) => ({ "@type": "ListItem", position: n + 1, name, item })) };
+  const faq = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [
+    [`When is Mercury retrograde in ${YEAR}?`, `In ${YEAR} Mercury is retrograde ${retro.map(r => `from ${day(r.from)} to ${day(r.to)}`).join(", ")} (UTC dates).`],
+    [`When are the eclipses in ${YEAR}?`, sky.eclipses.map(e => `${day(e.when)}: ${ecWords(e)} in ${SIGN[e.sign].name}`).join("; ") + " (UTC dates)."],
+    [`Is astrology a prediction?`, "TarotParrot treats astrology as a symbolic language for reflection. It can't tell you what will happen."]
+  ].map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) };
+  const rows = (heads, list) => `<table><thead><tr>${heads.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${list.map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1).map((c, i) => `<td data-label="${heads[i + 1]}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const slow = sky.ingresses.filter(i => ["Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"].includes(i.key));
+  const moonRows = MONTH_NAMES.map((m, i) => { const ms = sky.moons.filter(x => x.when.getUTCMonth() === i), n = ms.filter(x => x.kind === "new"), f = ms.filter(x => x.kind === "full"); const cell = l => l.length ? l.map(x => `${dshort(x.when)}, ${sg(x.sign)}`).join("<br>") : "none"; return [m, cell(n), cell(f)]; });
+  const html = head(title, desc, url, `<script type="application/ld+json">${JSON.stringify(ld)}</script><script type="application/ld+json">${JSON.stringify(crumbs)}</script><script type="application/ld+json">${JSON.stringify(faq)}</script>`) + `
+<header class="top"><a class="brand" href="./">TarotParrot</a><nav class="crumbs" aria-label="Breadcrumb"><a href="./">Home</a> › ${YEAR} astrology calendar</nav></header>
+<h1>${YEAR} astrology calendar</h1>
+<p class="lede">The year's sky in one place: ${sky.eclipses.length} eclipses, ${retro.length} Mercury retrogrades, the slow planets changing signs, and every new and full moon. Dates are worked out from astronomical data, in UTC, so a few may fall a day earlier or later where you live. Astrology is a symbolic language for reflection, not a forecast.</p>
+<p style="margin:0"><a class="cta" href="./#year">See my own ${YEAR}</a></p>
+<section class="panel" id="mercury"><h2>Mercury retrograde ${YEAR}</h2><p>Mercury seems to move backward three times this year. In astrology that is read as a time to slow down around communication, travel and technology. It is an optical effect of the planets' orbits, not a cause of bad luck.</p>${rows(["Begins", "Ends", "Signs", "A gentle way to use it"], retro.map((r, i) => [day(r.from), day(r.to), `${sg(Math.floor(r.fromLon / 30))}${Math.floor(r.fromLon / 30) !== Math.floor(r.toLon / 30) ? " to " + sg(Math.floor(r.toLon / 30)) : ""}`, mercMeaning[i % 3]]))}<p class="hint">Dates are the turning points of Mercury's motion; many people also watch the week before and after.</p></section>
+<section class="panel" id="eclipses"><h2>Eclipses in ${YEAR}</h2><p>Eclipses are read as turning points: new chapters, endings and things coming to light. They are felt most by people with planets near the eclipse degree, and the effect is usually described as unfolding over weeks or months.</p>${rows(["Date", "Eclipse", "Sign"], sky.eclipses.map(e => [day(e.when), ecWords(e), sg(e.sign)]))}</section>
+<section class="panel" id="planets"><h2>The slow planets</h2><p>Jupiter, Saturn, Uranus, Neptune and Pluto set the background of whole years.</p>${slow.length ? `<p>Sign changes this year: ${slow.map(i => `${G[i.key]} ${i.key} enters ${sg(i.sign)} on ${day(i.when)}`).join("; ")}.</p>` : `<p>None of them change sign this year.</p>`}${rows(["Planet", "Retrograde", "Moves backward from"], sky.retros.filter(r => ["Jupiter", "Saturn", "Uranus", "Neptune", "Pluto", "Mars"].includes(r.key)).map(r => [`${G[r.key]} ${r.key}`, r.to ? `${dshort(r.from)} to ${dshort(r.to)}` : `from ${dshort(r.from)}`, sg(Math.floor(r.fromLon / 30))]))}<p class="hint">Some periods began before ${YEAR} or end after it.</p></section>
+<section class="panel" id="moons"><h2>New moons and full moons ${YEAR}</h2><p>New moons are read as a time for beginnings and intentions. Full moons as a time to notice what has come to light and to let something go.</p>${rows(["Month", "New moon", "Full moon"], moonRows)}</section>
+<section class="panel" id="seasons"><h2>When the Sun changes sign</h2><p>The "seasons" begin when the Sun enters each sign.</p>${rows(["Sign", "Begins"], sky.seasons.sort((a, b) => a.when - b.when).map(x => [sg(x.sign), day(x.when)]))}<p>Read about each sign on the <a href="signs/">zodiac signs page</a>, or <a href="compatibility.html">compare two charts</a>.</p></section>
+<section class="panel"><h2>Make it personal</h2><p>This calendar is the same for everyone. In the app, add your birth date, time and city and TarotParrot draws a card for each month of ${YEAR} and shows which slow planets may touch your own chart. It runs on your device and your details are not sent anywhere.</p><p><a class="cta" href="./#year">Open my ${YEAR}</a> <a href="cards/">Browse the 78 card meanings</a></p></section>
+` + foot("./");
+  fs.writeFileSync(path.join(OUT, `year-ahead-${YEAR}.html`), html);
+  urls.push(url);
+}
 /* one page per sign */
 {
   const { ZODIAC } = new Function(fs.readFileSync(path.join(SRC, "cosmic.js"), "utf8") + "; return { ZODIAC };")();
@@ -167,7 +214,7 @@ ${top(name)}
   });
   fs.writeFileSync(path.join(dir, "index.html"), head("The 12 Zodiac Signs: Dates, Traits and Tarot Cards | TarotParrot", "All 12 zodiac signs with dates, elements, ruling planets, personality and the tarot card linked to each.", SITE + "signs/") + `
 ${top()}
-<h1>The 12 zodiac signs</h1><p class="lede">Dates, traits and the tarot card that goes with each one.</p>
+<h1>The 12 zodiac signs</h1><p class="lede">Dates, traits and the tarot card that goes with each one. Looking ahead? See the <a href="../year-ahead-2027.html">2027 astrology calendar</a>.</p>
 <section class="panel"><table><tbody>${ZODIAC.map((z, i) => `<tr><th scope="row"><a href="${z[0].toLowerCase()}/">${z[0]}</a></th><td>${DATES[i]}</td><td>${z[2]}</td></tr>`).join("")}</tbody></table></section>
 ` + foot("../"));
 }

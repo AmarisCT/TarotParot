@@ -66,6 +66,7 @@
     <section class="panel daily" id="daily" aria-label="Card of the day"></section>
     <section class="panel moon-today" id="moonToday" aria-label="The moon today"></section>
     <section class="panel sky-now" id="skyNow" aria-label="Where the planets are today"></section>
+    <section class="panel year-entry" id="yearEntry" aria-label="Your year ahead"></section>
     <details class="panel settings" id="settings">
       <summary>Settings</summary>
       <div class="settings-body">
@@ -275,6 +276,17 @@
   </section>
 
   <!-- 7. Card library -->
+  <!-- Year ahead -->
+  <section class="view" id="v-year" aria-labelledby="h-year">
+    <div class="hero">
+      <p class="eyebrow">Astrology</p>
+      <h2 id="h-year">Your year ahead</h2>
+      <p class="instr" id="yearIntro">The sky for the whole year, and what its slow planets may stir in your own chart. Worked out on this device.</p>
+    </div>
+    <div id="yearBody"></div>
+    <div class="row"><button class="btn ghost" type="button" data-go="home">Back to today</button></div>
+  </section>
+
   <section class="view" id="v-library" aria-labelledby="h-library">
     <h2 id="h-library">Learn the cards</h2>
     <p class="instr">All 78 cards, upright and reversed. Tap any card to read it here, or browse the <a href="cards/">full card pages</a>.</p>
@@ -289,7 +301,7 @@
     <ul class="libgrid" id="libGrid"></ul>
   </section>
 
-  <footer class="foot"><button class="link" type="button" data-go="library">Learn the cards</button> · TarotParrot · an <a href="https://amarisct.github.io/Amaris/">amaris ct</a> project · <a href="privacy.html">Privacy</a></footer>
+  <footer class="foot"><button class="link" type="button" data-go="library">Learn the cards</button> · <a href="year-ahead-2027.html">2027 calendar</a> · TarotParrot · an <a href="https://amarisct.github.io/Amaris/">amaris ct</a> project · <a href="privacy.html">Privacy</a></footer>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="Main">
   <button type="button" data-go="home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Today</span></button>

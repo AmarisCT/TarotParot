@@ -10,6 +10,7 @@ An [amaris ct](https://amarisct.github.io/Amaris/) project.
 
 - **Four tabs:** Today, Tarot, Chart and Friends.
 - **Compatibility (Friends tab):** add a friend's or partner's birth details and see how the two charts line up: where you click, where you may rub, element blends, the card between you and a connection spread. Saved on the device only. "Share our match" makes a story-sized image (their name stays off unless you choose it), and "Invite" shares a plain link that carries no names or birth details.
+- **Year Ahead (Chart and Today tabs):** twelve month cards, the big slow-planet themes touching your chart, your personal year number and the year's key dates (eclipses, retrogrades, moons). Worked out on the device; `src/year.js` is built so a future chart report can reuse it. A public version is `year-ahead-2027.html`.
 - **Daily horoscope (Today tab):** each day TarotParrot compares the current sky with your own birth chart (aspects with orbs, fast planets for the day, slow planets as big themes) and turns it into a headline, Do and Don't lists, a love/work/mind/energy glance, and plain-language explanations. Plus card of the day, the moon today and where every planet is, with Mercury retrograde alerts.
 
 - **Readings that answer the question,** in softer, symbolic language ("the cards suggest…"), never claiming certainty about other people or the future.
@@ -32,9 +33,10 @@ An [amaris ct](https://amarisct.github.io/Amaris/) project.
 
 - `index.html`: the whole app, built from `src/`
 - `manifest.webmanifest`, `sw.js`, `icons/`: home-screen install and offline support
+- `year-ahead-2027.html`: the 2027 sky calendar, built by `src/make-card-pages.js` from `src/year.js`
 - `compatibility.html`: a plain guide to chart comparison, for people searching for it
 - `signs/`: a page for each of the 12 zodiac signs, plus an index, built by `src/make-card-pages.js`
 - `cards/`: one page per card (78), plus `cards/index.html`, for people searching card meanings; `sitemap.xml` lists every page for Google
-- `src/`: `friends.js` chart comparison, `deck.js` meanings, `question.js` question reading and answers, `art.js` card art, `app.js` app logic, `style.css`, `index.template.html`
+- `src/`: `friends.js` chart comparison, `year.js` year-ahead sky and themes, `deck.js` meanings, `question.js` question reading and answers, `art.js` card art, `app.js` app logic, `style.css`, `index.template.html`
 
 To change the app, edit files in `src/`, then run `python3 build.py` to rebuild `index.html`, and `node src/make-card-pages.js` to rebuild the card pages and sitemap.

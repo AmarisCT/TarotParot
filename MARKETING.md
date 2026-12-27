@@ -26,6 +26,40 @@ Ground rules: soft, symbolic language; never promise that a chart or card predic
 | Tue Dec 22 | Pinterest | Zodiac sign pins linking to `signs/` (one per sign, a few per week) |
 | Mon Dec 28 | TikTok / Pinterest | "One card for 2027" |
 
+## Drafts: week of Dec 27 (new year)
+
+### LinkedIn
+> New year, new sky. 🦜
+>
+> TarotParrot now has a Year Ahead for 2027: a card for each month, the slow-moving planets that may touch your own chart, and the dates worth knowing (three Mercury retrogrades, two eclipses in Aquarius and Leo, every new and full moon).
+>
+> It's worked out on your device, and it's symbolic: a prompt for reflection, not a forecast.
+>
+> The calendar is free for everyone to read: https://amarisct.github.io/TarotParot/year-ahead-2027.html
+> Or get your own twelve cards: https://amarisct.github.io/TarotParot/
+> A little birdie told me.
+
+### TikTok / Instagram Reels (use `promo/tarotparrot-reel.mp4` as opener or outro)
+1. **"Your 2027 in 12 cards."** Screen record: Chart > Open your year ahead, scroll the month cards. Text: "January through December". Caption: "Which month's card are you scared of? #tarot #2027 #astrology"
+2. **"Mercury retrograde 2027: write these down."** Three date cards (Feb 9, Jun 10, Oct 7). Caption: "Back up your phone. Free calendar, link in bio."
+3. **"One card for 2027."** Pull a single card, hold on it. Caption: "Comment your card."
+
+### Pinterest
+- Title: "2027 astrology calendar: eclipses, Mercury retrograde, moons". Description: "Every date to know in 2027, free." Link: https://amarisct.github.io/TarotParot/year-ahead-2027.html
+- Title: "Mercury retrograde 2027 dates". Link: https://amarisct.github.io/TarotParot/year-ahead-2027.html#mercury
+
+### Calendar additions
+| Date | Where | What |
+| --- | --- | --- |
+| Mon Dec 28 | TikTok / Pinterest | "One card for 2027" + calendar pin |
+| Thu Dec 31 | LinkedIn / Instagram | New year post above |
+| Fri Jan 1 | Pinterest | Mercury retrograde 2027 pin |
+| Thu Jan 7 | Instagram | New Moon in Capricorn (Jan 7): intentions |
+| Fri Jan 22 | Instagram | Full Moon in Leo (Jan 22) |
+
+### Free places to list (check each site's rules; nothing submitted)
+Google Search Console sitemap submission (needs you); Pinterest boards; a post in r/SideProject once the calendar is live; AlternativeTo and BetaList listings.
+
 ## Drafts: week of Dec 20
 
 ### LinkedIn

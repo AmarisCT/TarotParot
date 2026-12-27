@@ -764,6 +764,21 @@ a.prow:hover, a.prow:focus-visible { background: rgba(217, 180, 94, .1); }
 
 .about{display:flex;flex-direction:column;gap:10px}.about h2{font-size:24px;margin:0}.about p{margin:0}.about a{color:inherit;text-decoration:underline}
 
+/* ===== Year ahead ===== */
+.year-entry p { margin: 0 0 8px; }
+.yr-grid { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 12px; }
+.yr-card { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; cursor: pointer; width: 100%; border-radius: 10px; padding: 4px; }
+.yr-card:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.yr-face { display: block; width: 100%; max-width: 104px; aspect-ratio: 5 / 8; border-radius: 6px; overflow: hidden; box-shadow: 0 6px 16px rgba(10, 4, 6, .45); }
+.yr-face svg { display: block; width: 100%; height: 100%; }
+.yr-card b { font-family: var(--display); font-weight: 400; font-size: 18px; color: var(--gold-hi); }
+.yr-card small { font-size: 14px; opacity: .85; }
+.yr-list { list-style: none; margin: 8px 0 10px; padding: 0; display: grid; gap: 8px; }
+.yr-list li { display: grid; grid-template-columns: 34px 1fr; gap: 6px; align-items: baseline; }
+.yr-list .pg { color: var(--gold-hi); text-align: center; white-space: nowrap; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "Apple Symbols", "DejaVu Sans", sans-serif; }
+.yr-head h3 { margin: 4px 0 6px; }
+@media (max-width: 380px) { .yr-grid { grid-template-columns: repeat(3, 1fr); } }
+
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="8f2c6503-a3b6-4358-bc12-5c25381f39a4" data-domains="amarisct.github.io" data-exclude-search="true" data-exclude-hash="true"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://amarisct.github.io/TarotParot/#site", "url": "https://amarisct.github.io/TarotParot/", "name": "TarotParrot", "description": "Free tarot readings shuffled by you, a daily horoscope from your birth chart, chart compatibility and all 78 card meanings. No account needed.", "inLanguage": "en"}, {"@type": "WebApplication", "name": "TarotParrot", "url": "https://amarisct.github.io/TarotParot/", "applicationCategory": "LifestyleApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://amarisct.github.io/TarotParot/og-image.jpg", "publisher": {"@type": "Organization", "name": "amaris ct", "url": "https://amarisct.github.io/Amaris/"}}]}</script>
@@ -798,6 +813,7 @@ a.prow:hover, a.prow:focus-visible { background: rgba(217, 180, 94, .1); }
     <section class="panel daily" id="daily" aria-label="Card of the day"></section>
     <section class="panel moon-today" id="moonToday" aria-label="The moon today"></section>
     <section class="panel sky-now" id="skyNow" aria-label="Where the planets are today"></section>
+    <section class="panel year-entry" id="yearEntry" aria-label="Your year ahead"></section>
     <details class="panel settings" id="settings">
       <summary>Settings</summary>
       <div class="settings-body">
@@ -1007,6 +1023,17 @@ a.prow:hover, a.prow:focus-visible { background: rgba(217, 180, 94, .1); }
   </section>
 
   <!-- 7. Card library -->
+  <!-- Year ahead -->
+  <section class="view" id="v-year" aria-labelledby="h-year">
+    <div class="hero">
+      <p class="eyebrow">Astrology</p>
+      <h2 id="h-year">Your year ahead</h2>
+      <p class="instr" id="yearIntro">The sky for the whole year, and what its slow planets may stir in your own chart. Worked out on this device.</p>
+    </div>
+    <div id="yearBody"></div>
+    <div class="row"><button class="btn ghost" type="button" data-go="home">Back to today</button></div>
+  </section>
+
   <section class="view" id="v-library" aria-labelledby="h-library">
     <h2 id="h-library">Learn the cards</h2>
     <p class="instr">All 78 cards, upright and reversed. Tap any card to read it here, or browse the <a href="cards/">full card pages</a>.</p>
@@ -1021,7 +1048,7 @@ a.prow:hover, a.prow:focus-visible { background: rgba(217, 180, 94, .1); }
     <ul class="libgrid" id="libGrid"></ul>
   </section>
 
-  <footer class="foot"><button class="link" type="button" data-go="library">Learn the cards</button> · TarotParrot · an <a href="https://amarisct.github.io/Amaris/">amaris ct</a> project · <a href="privacy.html">Privacy</a></footer>
+  <footer class="foot"><button class="link" type="button" data-go="library">Learn the cards</button> · <a href="year-ahead-2027.html">2027 calendar</a> · TarotParrot · an <a href="https://amarisct.github.io/Amaris/">amaris ct</a> project · <a href="privacy.html">Privacy</a></footer>
 </main>
 <nav class="tabbar" id="tabbar" aria-label="Main">
   <button type="button" data-go="home" data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Today</span></button>
@@ -2202,6 +2229,138 @@ function skyToday(now = new Date()) {
   return { sky, retros: sky.filter(p => p.retro), mercuryRx: sky[2].retro };
 }
 
+/* ===== Year ahead: the sky for a whole year, and what the slow planets do to your own chart ===== */
+// Everything here is computed on the device from the same astronomy data as the chart. Nothing is sent anywhere.
+const YEAR_AREA = { Jupiter: "growth and openings", Saturn: "responsibility and structure", Uranus: "change and freedom", Neptune: "dreams and boundaries", Pluto: "deep transformation" };
+const YEAR_SLOW = ["Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"];
+const YEAR_ORB = { conjunction: 3, sextile: 1.5, square: 2.5, trine: 2.5, opposition: 3 };
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+function yearSky(year) {
+  const start = new Date(Date.UTC(year, 0, 1)), end = new Date(Date.UTC(year + 1, 0, 1));
+  const lonAt = (key, d) => norm(bodyLon(key, Astronomy.MakeTime(d)));
+  const signAt = (key, d) => Math.floor(lonAt(key, d) / 30);
+  // stations: where a planet's daily motion changes direction
+  const speed = (key, d) => ((lonAt(key, new Date(d.getTime() + 36e5)) - lonAt(key, d) + 540) % 360) - 180;
+  const retros = [], ingresses = [];
+  for (const key of ["Mercury", "Venus", "Mars", ...YEAR_SLOW]) {
+    const probe = new Date(start.getTime() - 200 * 864e5);
+    let prev = speed(key, probe) < 0, open = prev ? { from: null } : null, prevSign = signAt(key, new Date(start.getTime() - 864e5));
+    for (let t = probe.getTime() + 864e5; t < end.getTime() + 200 * 864e5; t += 864e5) {
+      const d = new Date(t), now = speed(key, d) < 0;
+      if (now !== prev) { // refine the station to the hour
+        let lo = t - 864e5, hi = t;
+        while (hi - lo > 36e5) { const mid = (lo + hi) / 2; ((speed(key, new Date(mid)) < 0) === prev ? lo = mid : hi = mid); }
+        const when = new Date(hi);
+        if (now) open = { from: when, lon: lonAt(key, when) };
+        else if (open) { retros.push({ key, from: open.from, to: when, fromLon: open.lon, toLon: lonAt(key, when) }); open = null; }
+        prev = now;
+      }
+      if (t >= start.getTime() && t < end.getTime()) {
+        const s = signAt(key, d);
+        if (s !== prevSign) {
+          let lo = t - 864e5, hi = t; while (hi - lo > 36e5) { const mid = (lo + hi) / 2; (signAt(key, new Date(mid)) === prevSign ? lo = mid : hi = mid); }
+          ingresses.push({ key, when: new Date(hi), sign: s, retro: speed(key, new Date(hi)) < 0 });
+        }
+      }
+      prevSign = signAt(key, d);
+    }
+    if (open && open.from) retros.push({ key, from: open.from, to: null, fromLon: open.lon, toLon: null });
+  }
+  const yearRetros = retros.filter(r => r.from && (r.to ? r.to >= start : true) && r.from < end).sort((a, b) => a.from - b.from);
+  // Sun changes sign (the seasons)
+  const seasons = [];
+  for (let s = 0; s < 12; s++) { const t = Astronomy.SearchSunLongitude(s * 30, new Date(start.getTime() - 40 * 864e5), 400); if (t && t.date >= start && t.date < end) seasons.push({ sign: s, when: t.date }); }
+  // new and full moons
+  const moons = [];
+  for (let q of [0, 180]) {
+    let t = Astronomy.SearchMoonPhase(q, start, 40);
+    while (t && t.date < end) { moons.push({ kind: q ? "full" : "new", when: t.date, sign: Math.floor(norm(Astronomy.EclipticGeoMoon(t).lon) / 30) }); t = Astronomy.SearchMoonPhase(q, new Date(t.date.getTime() + 20 * 864e5), 40); }
+  }
+  moons.sort((a, b) => a.when - b.when);
+  // eclipses
+  const eclipses = [];
+  let se = Astronomy.SearchGlobalSolarEclipse(start);
+  while (se && se.peak.date < end) { eclipses.push({ kind: "solar", detail: se.kind, when: se.peak.date, sign: Math.floor(norm(Astronomy.SunPosition(se.peak).elon) / 30) }); se = Astronomy.NextGlobalSolarEclipse(se.peak); }
+  let le = Astronomy.SearchLunarEclipse(start);
+  while (le && le.peak.date < end) { eclipses.push({ kind: "lunar", detail: le.kind, when: le.peak.date, sign: Math.floor(norm(Astronomy.EclipticGeoMoon(le.peak).lon) / 30) }); le = Astronomy.NextLunarEclipse(le.peak); }
+  eclipses.sort((a, b) => a.when - b.when);
+  return { year, retros: yearRetros, ingresses: ingresses.sort((a, b) => a.when - b.when), seasons, moons, eclipses };
+}
+
+// a small deterministic shuffle so the same person gets the same month cards each time they open the year
+function yearRand(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+
+function yearAhead(profile, year) {
+  const natal = computeChart(profile), sky = yearSky(year);
+  const points = natal.placements.map(p => ({ key: p.key, label: p.label, lon: p.lon, glyph: p.glyph }));
+  if (natal.asc != null) points.push({ key: "ASC", label: "rising sign", lon: natal.asc, glyph: "↑" }, { key: "MC", label: "career point", lon: natal.mc, glyph: "MC" });
+  // slow planets touching your chart: scan the year every two days, group the days that are close enough into one window
+  const themes = [];
+  const days = []; for (let t = Date.UTC(year, 0, 1, 12); t < Date.UTC(year + 1, 0, 1); t += 2 * 864e5) days.push(new Date(t));
+  for (const key of YEAR_SLOW) {
+    const lons = days.map(d => norm(bodyLon(key, Astronomy.MakeTime(d))));
+    for (const n of points) for (const a of ASPECTS) {
+      const maxOrb = YEAR_ORB[a.key]; let cur = null;
+      lons.forEach((lon, i) => {
+        const orb = Math.abs(sepAngle(lon, n.lon) - a.angle);
+        if (orb <= maxOrb) { if (!cur) cur = { from: days[i], to: days[i], best: orb, exact: days[i] }; cur.to = days[i]; if (orb < cur.best) { cur.best = orb; cur.exact = days[i]; } }
+        else if (cur) { themes.push({ key, n, a, ...cur, maxOrb }); cur = null; }
+      });
+      if (cur) themes.push({ key, n, a, ...cur, maxOrb });
+    }
+  }
+  const PLN = Object.fromEntries(PLANETS.map(p => [p.key, p]));
+  const ranked = themes.map(h => {
+    const tone = h.a.key === "conjunction" ? CONJ_TONE[h.key] : h.a.tone;
+    const strength = (1 - h.best / h.maxOrb * .6) * T_WEIGHT[h.key] * N_WEIGHT[h.n.key] * (h.a.key === "sextile" ? .6 : 1) * Math.min(1.4, .6 + (h.to - h.from) / (60 * 864e5));
+    return { ...h, tone, strength };
+  }).sort((x, y) => y.strength - x.strength);
+  // keep a spread of planets rather than five Pluto stories
+  const picked = [], perPlanet = {};
+  for (const h of ranked) { if ((perPlanet[h.key] || 0) >= 2 || picked.length >= 6) continue; perPlanet[h.key] = (perPlanet[h.key] || 0) + 1; picked.push(h); }
+  picked.sort((a, b) => a.exact - b.exact);
+  const big = picked.map(h => ({
+    key: h.key, nkey: h.n.key, from: h.from, to: h.to, exact: h.exact, tone: h.tone,
+    glyph: `${PLN[h.key].glyph} ${h.a.glyph} ${h.n.glyph}`,
+    title: `${h.key} ${h.a.verb} your ${h.n.key === "ASC" || h.n.key === "MC" ? N_LABEL[h.n.key] : h.n.label}`,
+    text: `${T_ENERGY[h.key]} ${h.tone > 0 ? "supports" : h.tone < 0 ? "stirs up" : "lights up"} ${N_TARGET[h.n.key]}, a slow theme around ${YEAR_AREA[h.key]}. ${ADVICE[h.key][h.tone >= 0 ? 0 : 1][0]}`
+  }));
+  // twelve month cards, no repeats, the same every time for the same person and year
+  const rand = yearRand(dayHash(`${profile.date}|${profile.time || ""}|${year}`));
+  const order = DECK.map((k, i) => [rand(), i]).sort((a, b) => a[0] - b[0]).slice(0, 12).map(x => x[1]);
+  const months = order.map((id, m) => {
+    const lo = new Date(Date.UTC(year, m, 1)), hi = new Date(Date.UTC(year, m + 1, 1));
+    const inM = d => d >= lo && d < hi;
+    const rev = rand() < .22; // now and then a card shows up reversed, as a gentler lens
+    return {
+      m, name: MONTH_NAMES[m], card: id, reversed: rev,
+      moons: sky.moons.filter(x => inM(x.when)), eclipses: sky.eclipses.filter(x => inM(x.when)),
+      retro: sky.retros.filter(r => r.from < hi && (!r.to || r.to >= lo)).map(r => r.key),
+      themes: big.filter(b => b.from < hi && b.to >= lo).map(b => b.title)
+    };
+  });
+  return { year, natal, sky, big, months };
+}
+
+/* The personal year number from the birthday (numerology): month + day + the year, reduced to 1-9 */
+function personalYearNumber(iso, year) {
+  const [, m, d] = iso.split("-").map(Number);
+  let n = m + d + year; while (n > 9) n = String(n).split("").reduce((a, b) => a + Number(b), 0);
+  return n;
+}
+const PYEAR = {
+  1: ["A year to begin", "New starts, bold choices and planting seeds. What you begin now sets the tone for the next nine years."],
+  2: ["A year to deepen", "Patience, partnership and listening. Things grow quietly, and cooperation counts for more than speed."],
+  3: ["A year to express", "Creativity, friendship and joy. Say it, make it, share it."],
+  4: ["A year to build", "Foundations, routines and steady work. Not glamorous, but it lasts."],
+  5: ["A year to change", "Movement, freedom and surprises. Stay flexible and say yes to the right adventure."],
+  6: ["A year to tend", "Home, family and love. Caring for people, and for yourself, takes center stage."],
+  7: ["A year to look within", "Rest, study and reflection. Answers arrive when you slow down."],
+  8: ["A year to harvest", "Work, money and recognition. Effort made earlier can start to pay off."],
+  9: ["A year to release", "Endings, clearing out and forgiveness. Make room for the next chapter."]
+};
+
 /* ===== Placement pages: explore one placement of your birth chart in depth ===== */
 const escP = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
 const PL_DEEP = {
@@ -3142,7 +3301,7 @@ function syncSoundBtn() {
 
 let current = "home";
 function setTab(name) {
-  const TAB = { home: "home", cosmic: "chart", place: "chart", friends: "friends" }[name] || "tarot";
+  const TAB = { home: "home", cosmic: "chart", place: "chart", year: "chart", friends: "friends" }[name] || "tarot";
   $$("#tabbar button").forEach(b => { const on = b.dataset.tab === TAB; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
 const countView = what => { try { window.umami && window.umami.track(what); } catch (e) {} };
@@ -3155,7 +3314,7 @@ function go(name) {
   window.scrollTo(0, 0);
   if (prev === "shuffle" && name !== "shuffle") stopMotion();
   setTab(name);
-  ({ home: enterHome, ask: enterAsk, cosmic: enterCosmic, friends: enterFriends, shuffle: enterShuffle, cut: enterCut, pick: enterPick, journal: enterJournal, library: enterLibrary })[name]?.();
+  ({ home: enterHome, ask: enterAsk, cosmic: enterCosmic, year: enterYear, friends: enterFriends, shuffle: enterShuffle, cut: enterCut, pick: enterPick, journal: enterJournal, library: enterLibrary })[name]?.();
 }
 document.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(b.dataset.go); });
 
@@ -3226,7 +3385,7 @@ $("#bdayRemove").addEventListener("click", () => { savedBday = ""; savePrefs(); 
 showBirthday();
 
 function enterHome() {
-  renderToday(); renderDaily(); renderMoonToday(); renderSkyNow();
+  renderToday(); renderDaily(); renderMoonToday(); renderSkyNow(); renderYearEntry();
   $("#skyLine").textContent = skyLine().replace(/^[^·]+·\s*/, "");
 }
 function enterAsk() {
@@ -4402,6 +4561,53 @@ function renderSkyNow() {
   $("#skyNow").innerHTML = `<p class="eyebrow">The sky today</p>${s.mercuryRx ? `<p class="alert">Mercury is retrograde. Back up your files, reread messages, and give plans extra room.</p>` : ""}<ul class="skylist">${s.sky.map(pl => `<li><span class="pg">${pl.glyph}</span><b>${pl.label}</b><span>${SIGN[pl.sign].glyph} ${SIGN[pl.sign].name} ${Math.floor(pl.deg)}°${pl.retro ? ' <abbr title="retrograde">℞</abbr>' : ""}</span></li>`).join("")}</ul>${s.retros.length ? `<p class="hint">Retrograde now: ${s.retros.map(r => r.label).join(", ")}. Retrogrades are times to review and redo rather than start fresh.</p>` : ""}`;
 }
 
+
+/* ---------- Year ahead ---------- */
+const yearToShow = (now = new Date()) => now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
+const fmtDay = d => d.toLocaleDateString([], { month: "short", day: "numeric" });
+const fmtRange = (a, b) => `${fmtDay(a)} to ${fmtDay(b)}`;
+const PLANET_GLYPH = Object.fromEntries(PLANETS.map(p => [p.key, p.glyph]));
+const monthLong = (m, y) => new Date(y, m, 15).toLocaleDateString([], { month: "long" });
+function renderYearEntry() {
+  const yr = yearToShow(), el = $("#yearEntry"); if (!el) return;
+  el.innerHTML = `<p class="eyebrow">New · ${yr}</p><h3>Your year ahead</h3><p>${cosmicProfile() ? "Twelve cards, the big themes your chart may meet, and the dates to know." : "Eclipses, Mercury retrograde, new and full moons, plus your own twelve month cards when you add your chart."}</p><div class="row left"><button class="btn ghost small" type="button" data-go="year">Open ${yr}</button></div>`;
+}
+function enterYear() { renderYear(); }
+function renderYear() {
+  const yr = yearToShow(), p = cosmicProfile(); let sky, mine = null;
+  $("#h-year").textContent = `Your ${yr}`;
+  try { sky = yearSky(yr); if (p) mine = yearAhead(p, yr); } catch (e) { $("#yearBody").innerHTML = `<p class="hint">The sky could not be worked out on this device.</p>`; return; }
+  const sg = i => `${SIGN[i].glyph} ${SIGN[i].name}`;
+  const rx = sky.retros.filter(r => ["Mercury", "Venus", "Mars"].includes(r.key) && r.to);
+  const keyDates = [
+    ...sky.eclipses.map(e => ({ when: e.when, glyph: e.kind === "solar" ? "☉" : "☽", text: `${e.kind === "solar" ? "Solar" : "Lunar"} eclipse (${e.detail}) in ${sg(e.sign)}` })),
+    ...rx.map(r => ({ when: r.from, glyph: PLANET_GLYPH[r.key] + " ℞", text: `${r.key} retrograde, ${fmtRange(r.from, r.to)}` })),
+    ...sky.ingresses.filter(i => ["Jupiter", "Saturn", "Uranus", "Neptune", "Pluto"].includes(i.key)).map(i => ({ when: i.when, glyph: PLANET_GLYPH[i.key], text: `${i.key} moves into ${sg(i.sign)}${i.retro ? " (backing into it)" : ""}` }))
+  ].sort((a, b) => a.when - b.when);
+  const py = p && p.date ? personalYearNumber(p.date, yr) : null;
+  let html = "";
+  if (!p) html += `<div class="panel setup"><p class="eyebrow">Make it yours</p><h3>Add your chart for twelve personal cards</h3><p>The calendar below is the same for everyone. Add your birth date, time and city once and TarotParrot also draws a card for each month and shows which slow planets may touch your own chart.</p><div class="row left"><button class="btn primary small" type="button" data-go="cosmic">Add my birth details</button></div></div>`;
+  if (mine) {
+    const yc = yearCard(p.date, yr);
+    html += `<div class="panel yr-head"><p class="eyebrow">${p.name ? esc(p.name) + "'s" : "Your"} ${yr}</p><h3>${esc(PYEAR[py][0])}</h3><p>${esc(PYEAR[py][1])}</p><p class="hint">Personal year ${py}, from your birthday and the year.${yc ? ` Your year card is ${esc(yc.name)}.` : ""}</p></div>`;
+    if (mine.big.length) html += `<div class="panel transits"><p class="vlabel">Big themes in your chart</p><p class="hint">Slow planets move for months, so these are weather, not events. Dates show when the contact is close.</p>${mine.big.map(t => `<article class="transit t-${t.tone > 0 ? "easy" : t.tone < 0 ? "hard" : "neutral"}"><p class="tglyph" aria-hidden="true">${t.glyph}</p><div><h3>${esc(t.title)}</h3><p>${esc(t.text)}</p><p class="hint">Closest around ${fmtDay(t.exact)} · in range ${fmtRange(t.from, t.to)}</p></div></article>`).join("")}</div>`;
+    html += `<div class="panel yr-months"><p class="vlabel">A card for each month</p><p class="hint">Drawn from your birth details and the year, so they stay the same each time you look. Tap one to read it.</p><ul class="yr-grid">${mine.months.map(m => `<li><button type="button" class="yr-card" data-i="${m.m}"><span class="yr-face libface" style="${m.reversed ? "transform:rotate(180deg)" : ""}" data-id="${m.card}"></span><b>${monthLong(m.m, yr)}</b><small>${esc(DECK[m.card].name)}${m.reversed ? " ⟲" : ""}</small></button></li>`).join("")}</ul></div>`;
+  }
+  html += `<div class="panel yr-dates"><p class="vlabel">Dates worth knowing</p><ul class="yr-list">${keyDates.map(k => `<li><span class="pg" aria-hidden="true">${k.glyph}</span><span><b>${fmtDay(k.when)}</b> ${esc(k.text)}</span></li>`).join("")}</ul><p class="hint">Times follow your device's clock. A retrograde is an optical effect of the planets' orbits; in astrology it is read as a time to review, revise and slow down.</p></div>`;
+  const byMonth = Array.from({ length: 12 }, (_, m) => sky.moons.filter(x => x.when.getFullYear() === yr && x.when.getMonth() === m));
+  html += `<details class="panel"><summary>New and full moons</summary><ul class="yr-list">${sky.moons.map(m => `<li><span class="pg" aria-hidden="true">${m.kind === "new" ? "●" : "○"}</span><span><b>${fmtDay(m.when)}</b> ${m.kind === "new" ? "New" : "Full"} Moon in ${sg(m.sign)}</span></li>`).join("")}</ul><p class="hint">New moons suit beginnings and intentions; full moons suit noticing what has come to light.</p></details>`;
+  html += `<p class="symbolic">Astrology is symbolic: use it to reflect, not to decide for you. ${yr === 2027 ? ` <a href="year-ahead-2027.html">Read the 2027 sky calendar as a page</a>.` : ""}</p>`;
+  $("#yearBody").innerHTML = html;
+  if (mine) {
+    YEAR_DECK = mine.months.map(m => ({ id: m.card, pos: { t: `${monthLong(m.m, yr)} ${yr}`, d: m.reversed ? "Shown reversed: a gentler lens on this card, where its lesson asks for patience." : "The card for your month." }, rev: m.reversed }));
+    $$("#yearBody .libface").forEach(el => { el.innerHTML = ART.face(DECK[+el.dataset.id]); });
+  }
+}
+let YEAR_DECK = [];
+$("#yearBody").addEventListener("click", e => {
+  const c = e.target.closest(".yr-card"); if (c && YEAR_DECK.length) openViewer(YEAR_DECK, +c.dataset.i);
+});
+
 /* ---------- cosmic profile ---------- */
 const CKEY = "tp.cosmic.v1";
 const cosmicProfile = () => store.get(CKEY, null);
@@ -4524,6 +4730,7 @@ ${P.map(pl => `<a class="prow plink" role="row" href="#placement-${pl.key.toLowe
 ${litN ? `<p class="lit-note"><span class="dot" aria-hidden="true"></span>So it isn't today's deck, but today's sky is touching ${litN === 1 ? "one of these cards" : litN + " of these cards"}. ${litN === 1 ? "It glows" : "They glow"} below. Those are the parts of you that are most switched on today.</p>` : `<p class="lit-note">So it isn't today's deck. Today's sky is quiet around your birth cards. Check back tomorrow, or <button type="button" class="link" data-go="home">see today's card</button>.</p>`}
 <ul class="cdeck">${COSMIC_DECK.map((c, i) => `<li><button type="button" class="cdcard${c.today ? " lit" : ""}" data-i="${i}"${c.today ? ` aria-label="${esc(c.pos.t + ", " + DECK[c.id].name + ". Active today: " + c.today)}"` : ""}><span class="libface" data-id="${c.id}"></span>${c.today ? `<span class="todaytag">Today</span>` : ""}<span class="libname">${esc(c.pos.t)}</span><span class="libkw">${esc(DECK[c.id].name)}</span></button></li>`).join("")}</ul>
 <div class="row left"><button class="btn ghost small" type="button" data-go="home">See today's card of the day</button></div></section>
+<section class="panel"><p class="eyebrow">New</p><h2>Your year ahead</h2><p>Twelve cards, the big themes your chart may meet and the dates to know.</p><div class="row left"><button class="btn ghost small" type="button" data-go="year">Open your year ahead</button></div></section>
 <div class="row"><button class="btn ghost" type="button" id="cEdit">Edit birth details</button><button class="btn ghost" type="button" id="cDelete">Delete profile</button><button class="btn primary" type="button" data-go="ask">Ask the cards</button></div>
 <p class="hint center-t">Your birth details and chart stay on this device and are never sent anywhere.</p>`;
   $$("#cosmicResult .libface").forEach(el => { if (libObs) libObs.observe(el); else el.innerHTML = ART.face(DECK[+el.dataset.id]); });
@@ -4582,7 +4789,7 @@ if (location.hash === "#invite") {
   history.replaceState(null, "", location.pathname + location.search);
   go("friends"); showFriendForm(null); $("#inviteNote").hidden = false; countView("invite-opened");
 }
-else if (location.hash === "#friends") go("friends"); else if (location.hash === "#chart") go("cosmic"); else if (location.hash.startsWith("#friend-")) history.replaceState(null, "", location.pathname + location.search);
+else if (location.hash === "#friends") go("friends"); else if (location.hash === "#year") go("year"); else if (location.hash === "#chart") go("cosmic"); else if (location.hash.startsWith("#friend-")) history.replaceState(null, "", location.pathname + location.search);
 if (location.hash.startsWith("#placement-")) placeFromHash();
 })();
 
