@@ -4013,32 +4013,21 @@ const DAYPART = { dawn: ["at first light", "Cards drawn at the start of the day 
 const EL_DO = { Fire: "Start the thing you have been circling. Five minutes counts.", Water: "Reach out to one person and say the honest, warm thing.", Air: "Write it down. Get the loop out of your head and onto paper.", Earth: "Do one practical thing for your body, your money or your home." };
 const ASKS = ["Where in your life is {kw} asking for more room today?", "What would change if you trusted {kw} a little more this week?", "Who or what comes to mind when you think of {kw}? Start there.", "What is one small way to practice {kw} before the day is out?"];
 const ASKS_RV = ["Where might {kw} be quietly running the show right now?", "What would it take to loosen the grip of {kw}?", "When did {kw} last show up for you, and what set it off?", "What is {kw} trying to protect you from?"];
-function myPlace() {
-  const p = cosmicProfile();
-  if (p && p.place && p.place.label) return { name: p.place.label.split(",")[0], lat: p.place.lat, lon: p.place.lon };
-  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; return { name: tz.split("/").pop().replace(/_/g, " "), lat: null, lon: null }; } catch (e) { return { name: "", lat: null, lon: null }; }
-}
-function sunPart(d, pl) {
-  if (pl.lat != null && typeof Astronomy !== "undefined") {
-    try {
-      const obs = new Astronomy.Observer(pl.lat, pl.lon, 0), alt = t => { const tt = Astronomy.MakeTime(t), eq = Astronomy.Equator("Sun", tt, obs, true, true); return Astronomy.Horizon(tt, obs, eq.ra, eq.dec, "normal").altitude; };
-      const a = alt(d), rising = alt(new Date(d.getTime() + 6e5)) > a;
-      return a < -6 ? "night" : a < 8 ? (rising ? "dawn" : "dusk") : rising ? "morning" : "afternoon";
-    } catch (e) {}
-  }
+/* time of day comes from the device clock: no location is used */
+function dayPart(d) {
   const h = d.getHours();
   return h < 5 || h >= 21 ? "night" : h < 8 ? "dawn" : h < 12 ? "morning" : h < 18 ? "afternoon" : "dusk";
 }
 function dailyWhy(now, tapped) {
-  const pl = myPlace(); let moonSign = null;
+  let moonSign = null;
   try { moonSign = SIGN[skyToday(now).sky[1].sign].name; } catch (e) {}
-  return { place: pl.name, part: sunPart(tapped || now, pl), moon: moonInfo(now).name, moonSign, sun: savedBday ? sunSign(new Date(savedBday + "T12:00")) : (cosmicProfile() ? sunSign(new Date(cosmicProfile().date + "T12:00")) : null), ruler: RULERS[now.getDay()], tap: tapped ? tapped.getTime() : null };
+  return { zone: tzShort(tapped || now), part: dayPart(tapped || now), moon: moonInfo(now).name, moonSign, sun: savedBday ? sunSign(new Date(savedBday + "T12:00")) : (cosmicProfile() ? sunSign(new Date(cosmicProfile().date + "T12:00")) : null), ruler: RULERS[now.getDay()], tap: tapped ? tapped.getTime() : null };
 }
 function dailyDeep(k, rev, why, open) {
   const a = cardAstro(k), moonZ = why.moonSign ? SIGN.find(z => z.name === why.moonSign) : null, kws = (rev ? k.rv : k.up).split(" · ");
   const seed = (k.id * 7 + (why.tap || 0) / 1000) | 0, pick = arr => arr[Math.abs(seed) % arr.length];
   const ingredients = [`<li><b>The date</b> ${esc(new Date().toLocaleDateString([], { month: "long", day: "numeric" }))}</li>`,
-    why.place ? `<li><b>Your place</b> ${esc(why.place)}, ${DAYPART[why.part][0]}</li>` : "",
+    why.zone ? `<li><b>Your time</b> ${esc(why.zone)}, ${DAYPART[why.part][0]}</li>` : "",
     `<li><b>The Moon</b> ${esc(moonName(why.moon))}${why.moonSign ? " in " + esc(why.moonSign) : ""}</li>`,
     why.sun ? `<li><b>Your Sun</b> ${esc(why.sun)}</li>` : "",
     `<li><b>Today's planet</b> ${esc(why.ruler.replace(/^the /, ""))}</li>`,
@@ -4076,7 +4065,7 @@ function renderDaily() {
   $("#daily").innerHTML = `<div class="daily-card"><button class="tcard dcard${drawn ? " flipped" : ""}${drawn && st.rev ? " rev" : ""}" type="button" id="dailyCard" aria-label="${drawn ? esc(k.name + (st.rev ? ", reversed" : "") + ". Tap to see it big") : "Draw today's card"}"><span class="inner"><span class="back"></span><span class="face">${drawn ? ART.face(k) : ""}</span></span></button></div>
 <div class="daily-text"><p class="eyebrow">Card of the day · ${esc(now.toLocaleDateString([], { month: "long", day: "numeric" }))}</p>
 ${drawn ? `<h3>${esc(k.name)}${st.rev ? ' <span class="chip">Reversed</span>' : ""}</h3><p class="kw">${st.rev ? k.rv : k.up}</p><p>${esc(st.rev ? k.rvM : k.upM)}</p>`
-  : `<h3>Today's card is waiting</h3><p>Tap the card to draw it. It's shuffled from today's sky, where you are and the moment you touch it, and it stays yours until tomorrow.</p>`}
+  : `<h3>Today's card is waiting</h3><p>Tap the card to draw it. It's shuffled from today's sky, your local time and the moment you touch it, and it stays yours until tomorrow.</p>`}
 <p class="daily-meta"><span>${moonName(m.name)}</span>${streak ? `<span class="streak">${streak}-day streak</span>` : ""}</p></div>
 ${drawn ? dailyDeep(k, st.rev, st.why || dailyWhy(now, null), open) : ""}`;
 }
@@ -4727,7 +4716,7 @@ ${P.map(pl => `<a class="prow plink" role="row" href="#placement-${pl.key.toLowe
 </div><p class="hint">Houses use the whole-sign system, counted from your rising sign.</p></section>
 <section class="panel"><div class="cdeck-head"><h2>Your cosmic deck</h2><span class="chip life">Yours for life</span></div>
 <p>These are the cards written into your birth chart. Each planet sat in a 10° slice of the zodiac when you were born, and the classic Golden Dawn tradition pairs every slice with a tarot card. Because they come from the moment you were born, these cards never change. Think of them as the deck you were born holding.</p>
-<div class="deck-kinds"><p><b>Cosmic deck</b><span>Your birth cards. The same every day, for life.</span></p><p><b>Card of the day</b><span>New every day, drawn from today's sky, where you are and your touch.</span></p><p><b>Readings</b><span>Shuffled fresh each time you ask a question.</span></p></div>
+<div class="deck-kinds"><p><b>Cosmic deck</b><span>Your birth cards. The same every day, for life.</span></p><p><b>Card of the day</b><span>New every day, drawn from today's sky, your local time and your touch.</span></p><p><b>Readings</b><span>Shuffled fresh each time you ask a question.</span></p></div>
 ${litN ? `<p class="lit-note"><span class="dot" aria-hidden="true"></span>So it isn't today's deck, but today's sky is touching ${litN === 1 ? "one of these cards" : litN + " of these cards"}. ${litN === 1 ? "It glows" : "They glow"} below. Those are the parts of you that are most switched on today.</p>` : `<p class="lit-note">So it isn't today's deck. Today's sky is quiet around your birth cards. Check back tomorrow, or <button type="button" class="link" data-go="home">see today's card</button>.</p>`}
 <ul class="cdeck">${COSMIC_DECK.map((c, i) => `<li><button type="button" class="cdcard${c.today ? " lit" : ""}" data-i="${i}"${c.today ? ` aria-label="${esc(c.pos.t + ", " + DECK[c.id].name + ". Active today: " + c.today)}"` : ""}><span class="libface" data-id="${c.id}"></span>${c.today ? `<span class="todaytag">Today</span>` : ""}<span class="libname">${esc(c.pos.t)}</span><span class="libkw">${esc(DECK[c.id].name)}</span></button></li>`).join("")}</ul>
 <div class="row left"><button class="btn ghost small" type="button" data-go="home">See today's card of the day</button></div></section>
