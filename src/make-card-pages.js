@@ -218,6 +218,26 @@ ${top()}
 <section class="panel"><table><tbody>${ZODIAC.map((z, i) => `<tr><th scope="row"><a href="${z[0].toLowerCase()}/">${z[0]}</a></th><td>${DATES[i]}</td><td>${z[2]}</td></tr>`).join("")}</tbody></table></section>
 ` + foot("../"));
 }
+/* for people searching for an astrology app like Co-Star: only claims about TarotParrot */
+{
+  const url = SITE + "co-star-alternative.html";
+  const title = "A Free Co-Star Alternative with Tarot | TarotParrot";
+  const desc = "Looking for an app like Co-Star? TarotParrot has a free daily horoscope from your birth chart, compatibility and tarot readings. No account needed.";
+  fs.writeFileSync(path.join(OUT, "co-star-alternative.html"), head(title, desc, url) + `
+<header class="top"><a class="brand" href="./">TarotParrot</a><nav class="crumbs" aria-label="Breadcrumb"><a href="./">Home</a> › Co-Star alternative</nav></header>
+<h1>Looking for a Co-Star alternative?</h1>
+<p class="lede">TarotParrot is a free astrology and tarot app that runs in your browser and can be added to your home screen.</p>
+<p style="margin:0"><a class="cta" href="./#chart">See your birth chart</a></p>
+<section class="panel"><h2>What you get</h2><ul>
+<li>A daily horoscope that compares today's sky with your own birth chart</li>
+<li><a href="compatibility.html">Birth chart compatibility</a> with friends and partners</li>
+<li>A <a href="year-ahead-2027.html">2027 astrology calendar</a> and a page for each of the <a href="signs/">12 zodiac signs</a></li>
+<li>Tarot readings you shuffle yourself, with <a href="cards/">all 78 card meanings</a></li></ul></section>
+<section class="panel"><h2>Your details</h2><p>No account is needed, and your birth details are kept in your browser. See the <a href="privacy.html">privacy page</a>.</p></section>
+<p>TarotParrot is an independent project and is not affiliated with or endorsed by Co-Star.</p>
+` + foot("./"));
+  urls.push(url);
+}
 /* lastmod is only as useful as it is true: the day a page last changed, not the day of the build */
 const { execFileSync } = require("child_process");
 const git = args => { try { return execFileSync("git", args, { cwd: OUT, encoding: "utf8" }).trim(); } catch (e) { return ""; } };
